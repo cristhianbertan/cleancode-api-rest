@@ -25,9 +25,7 @@ public class ConsultaClimaController {
 
     @GetMapping("/{id}")
     public ResponseEntity<ConsultaClima> getConsultaById(@PathVariable Long id) {
-        return consultaClimaService.getConsultaById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        return ResponseEntity.ok(consultaClimaService.getConsultaById(id));
     }
 
     @PostMapping
@@ -38,12 +36,8 @@ public class ConsultaClimaController {
 
     @PutMapping("/{id}")
     public ResponseEntity<ConsultaClima> updateConsulta(@PathVariable Long id, @RequestBody ConsultaClima consultaDetails) {
-        try {
-            ConsultaClima updatedConsulta = consultaClimaService.updateConsulta(id, consultaDetails);
-            return ResponseEntity.ok(updatedConsulta);
-        } catch (RuntimeException e) {
-            return ResponseEntity.notFound().build();
-        }
+        ConsultaClima updatedConsulta = consultaClimaService.updateConsulta(id, consultaDetails);
+        return ResponseEntity.ok(updatedConsulta);
     }
 
     @DeleteMapping("/{id}")
