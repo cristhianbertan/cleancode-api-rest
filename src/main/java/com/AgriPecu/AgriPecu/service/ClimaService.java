@@ -3,6 +3,7 @@ package com.AgriPecu.AgriPecu.service;
 import com.AgriPecu.AgriPecu.client.ClimaIndisponivelException;
 import com.AgriPecu.AgriPecu.client.CondicaoClimatica;
 import com.AgriPecu.AgriPecu.client.OpenWeatherClient;
+import com.AgriPecu.AgriPecu.domain.Atividade;
 import com.AgriPecu.AgriPecu.domain.FaixaTemperatura;
 import com.AgriPecu.AgriPecu.domain.TipoProducao;
 import com.AgriPecu.AgriPecu.model.*;
@@ -17,6 +18,8 @@ public class ClimaService {
     private static final String INDISPONIVEL = "Indisponível";
     private static final String ERRO_RECOMENDACAO = "Erro ao consultar dados climáticos: ";
     private static final String ERRO_AVALIACAO = "Erro ao consultar clima: ";
+    private static final String AGRICOLA_NAO_RECONHECIDA = "Atividade agrícola não reconhecida.";
+    private static final String PECUARIA_NAO_RECONHECIDA = "Atividade pecuária não reconhecida.";
     private static final String SEM_RECOMENDACAO = "Sem recomendação específica para essa atividade.";
 
     private static final FaixaTemperatura COLHEITA_IDEAL = FaixaTemperatura.fechada(20, 30);
@@ -88,8 +91,12 @@ public class ClimaService {
     }
 
     private String gerarRecomendacaoAgricultura(double temp, String condicao, String atividade) {
-        switch (atividade.toLowerCase()) {
-            case "colheita":
+        Optional<Atividade> atividadeAgricola = Atividade.de(TipoProducao.AGRICULTURA, atividade);
+        if (atividadeAgricola.isEmpty()) {
+            return AGRICOLA_NAO_RECONHECIDA;
+        }
+        switch (atividadeAgricola.get()) {
+            case COLHEITA:
                 if (condicao.toLowerCase().contains("chuva")) {
                     return "Adiar colheita. Previsão de chuva pode prejudicar a qualidade.";
                 } else if (COLHEITA_IDEAL.contem(temp)) {
@@ -98,7 +105,7 @@ public class ClimaService {
                     return "Temperatura fora do ideal para colheita. Avaliar riscos.";
                 }
 
-            case "plantio":
+            case PLANTIO:
                 if (temp < PLANTIO_MINIMA) {
                     return "Muito frio para plantio. Risco alto de prejudicar germinação.";
                 } else if (PLANTIO_IDEAL.contem(temp)) {
@@ -111,15 +118,14 @@ public class ClimaService {
                     return "Temperatura fora do ideal. Avaliar cultura específica.";
                 }
 
-            case "aragem":
-            case "preparo do solo":
+            case ARAGEM:
                 if (ARAGEM_IDEAL.contem(temp)) {
                     return "Temperatura adequada para preparo do solo. Verifique umidade do solo.";
                 } else {
                     return "Temperatura fora do ideal para aragem. Aguardar melhores condições.";
                 }
 
-            case "pulverizacao":
+            case PULVERIZACAO:
                 if (temp < PULVERIZACAO_MAXIMA) {
                     return "Boa temperatura para pulverização. Evite dias com vento forte.";
                 } else {
@@ -127,14 +133,17 @@ public class ClimaService {
                 }
 
             default:
-                return "Atividade agrícola não reconhecida.";
+                return AGRICOLA_NAO_RECONHECIDA;
         }
     }
 
     private String gerarRecomendacaoPecuaria(double temp, String atividade) {
-        switch (atividade.toLowerCase()) {
-            case "pasto":
-            case "pastoreio":
+        Optional<Atividade> atividadePecuaria = Atividade.de(TipoProducao.PECUARIA, atividade);
+        if (atividadePecuaria.isEmpty()) {
+            return PECUARIA_NAO_RECONHECIDA;
+        }
+        switch (atividadePecuaria.get()) {
+            case PASTOREIO:
                 if (PASTOREIO_IDEAL.contem(temp)) {
                     return "Temperatura ideal para pastoreio.";
                 } else if (temp > PASTOREIO_ESTRESSE_TERMICO) {
@@ -142,24 +151,21 @@ public class ClimaService {
                 } else {
                     return "Temperatura fora do ideal para pastoreio.";
                 }
-            case "confinamento":
-            case "manejo":
+            case MANEJO:
                 if (temp <= MANEJO_MAXIMA) {
                     return "Temperatura adequada para manejo de animais.";
                 } else {
                     return "Alta temperatura. Prover sombra e água para os animais.";
                 }
 
-            case "reproducao":
-            case "parto":
+            case REPRODUCAO:
                 if (REPRODUCAO_IDEAL.contem(temp)) {
                     return "Temperatura ideal para reprodução e parto.";
                 } else {
                     return "Temperatura inadequada para reprodução. Pode afetar fertilidade.";
                 }
 
-            case "leite":
-            case "producao de leite":
+            case PRODUCAO_LEITE:
                 if (LEITE_IDEAL.contem(temp)) {
                     return "Condições ideais para produção de leite.";
                 } else if (temp > LEITE_QUEDA_PRODUCAO) {
@@ -169,7 +175,7 @@ public class ClimaService {
                 }
 
             default:
-                return "Atividade pecuária não reconhecida.";
+                return PECUARIA_NAO_RECONHECIDA;
         }
     }
 
