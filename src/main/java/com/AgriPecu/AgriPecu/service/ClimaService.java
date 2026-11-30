@@ -1,5 +1,6 @@
 package com.AgriPecu.AgriPecu.service;
 
+import com.AgriPecu.AgriPecu.client.ClimaIndisponivelException;
 import com.AgriPecu.AgriPecu.client.CondicaoClimatica;
 import com.AgriPecu.AgriPecu.client.OpenWeatherClient;
 import com.AgriPecu.AgriPecu.model.*;
@@ -9,6 +10,10 @@ import java.util.List;
 
 @Service
 public class ClimaService {
+
+    private static final String INDISPONIVEL = "Indisponível";
+    private static final String ERRO_RECOMENDACAO = "Erro ao consultar dados climáticos: ";
+    private static final String ERRO_AVALIACAO = "Erro ao consultar clima: ";
 
     private final OpenWeatherClient openWeatherClient;
     private final ConsultaClimaService consultaClimaService;
@@ -23,21 +28,25 @@ public class ClimaService {
         String tipo = request.getTipo();
         String atividade = request.getAtividade();
 
+        CondicaoClimatica clima;
         try {
-            CondicaoClimatica clima = openWeatherClient.buscarClimaAtual(cidade);
-            String condicoesAtuais = clima.resumo();
-
-            String recomendacao = gerarTextoRecomendacao(clima.temperatura(), clima.descricao(), tipo, atividade);
-
-            ConsultaClima novaConsulta = new ConsultaClima(cidade, tipo, atividade, recomendacao, condicoesAtuais);
-            consultaClimaService.createConsulta(novaConsulta);
-            return new ClimaResponse(cidade, condicoesAtuais, recomendacao);
-
-        } catch (Exception e) {
-            ConsultaClima erroConsulta = new ConsultaClima(cidade, "Indisponível", "Erro ao consultar dados climáticos: " + e.getMessage());
-            consultaClimaService.createConsulta(erroConsulta);
-            return new ClimaResponse(cidade, "Indisponível", "Erro ao consultar dados climáticos: " + e.getMessage());
+            clima = openWeatherClient.buscarClimaAtual(cidade);
+        } catch (ClimaIndisponivelException e) {
+            String erro = registrarIndisponibilidade(cidade, ERRO_RECOMENDACAO + e.getMessage());
+            return new ClimaResponse(cidade, INDISPONIVEL, erro);
         }
+
+        String condicoesAtuais = clima.resumo();
+        String recomendacao = gerarTextoRecomendacao(clima.temperatura(), clima.descricao(), tipo, atividade);
+
+        ConsultaClima novaConsulta = new ConsultaClima(cidade, tipo, atividade, recomendacao, condicoesAtuais);
+        consultaClimaService.createConsulta(novaConsulta);
+        return new ClimaResponse(cidade, condicoesAtuais, recomendacao);
+    }
+
+    private String registrarIndisponibilidade(String cidade, String mensagemErro) {
+        consultaClimaService.createConsulta(new ConsultaClima(cidade, INDISPONIVEL, mensagemErro));
+        return mensagemErro;
     }
 
     public List<ConsultaClima> getHistorico() {
@@ -142,28 +151,29 @@ public class ClimaService {
     }
 
     public ClimaAvaliacaoResponse avaliarClima(String cidade) {
+        CondicaoClimatica condicaoClimatica;
         try {
-            CondicaoClimatica condicaoClimatica = openWeatherClient.buscarClimaAtual(cidade);
-            double temp = condicaoClimatica.temperatura();
-            String condicao = condicaoClimatica.descricao();
-            String clima = condicaoClimatica.resumo();
-
-            String avaliacao;
-
-            if (condicao.contains("chuva") || condicao.contains("tempestade") || temp > 35 || temp < 10) {
-                avaliacao = "Clima desfavorável. Risco de interrupções no campo.";
-            } else {
-                avaliacao = "Clima favorável para atividades no campo.";
-            }
-
-            ConsultaClima novaAvaliacao = new ConsultaClima(cidade, clima, avaliacao);
-            consultaClimaService.createConsulta(novaAvaliacao);
-
-            return new ClimaAvaliacaoResponse(cidade, clima, avaliacao);
-        } catch (Exception e) {
-            ConsultaClima erroAvaliacao = new ConsultaClima(cidade, "Indisponível", "Erro ao consultar clima: " + e.getMessage());
-            consultaClimaService.createConsulta(erroAvaliacao);
-            return new ClimaAvaliacaoResponse(cidade, "Indisponível", "Erro ao consultar clima: " + e.getMessage());
+            condicaoClimatica = openWeatherClient.buscarClimaAtual(cidade);
+        } catch (ClimaIndisponivelException e) {
+            String erro = registrarIndisponibilidade(cidade, ERRO_AVALIACAO + e.getMessage());
+            return new ClimaAvaliacaoResponse(cidade, INDISPONIVEL, erro);
         }
+
+        double temp = condicaoClimatica.temperatura();
+        String condicao = condicaoClimatica.descricao();
+        String clima = condicaoClimatica.resumo();
+
+        String avaliacao;
+
+        if (condicao.contains("chuva") || condicao.contains("tempestade") || temp > 35 || temp < 10) {
+            avaliacao = "Clima desfavorável. Risco de interrupções no campo.";
+        } else {
+            avaliacao = "Clima favorável para atividades no campo.";
+        }
+
+        ConsultaClima novaAvaliacao = new ConsultaClima(cidade, clima, avaliacao);
+        consultaClimaService.createConsulta(novaAvaliacao);
+
+        return new ClimaAvaliacaoResponse(cidade, clima, avaliacao);
     }
 }
