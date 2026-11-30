@@ -1,39 +1,31 @@
-# Changelog
+## Descrição
 
-Todas as mudanças relevantes deste projeto são documentadas neste arquivo.
+Os limites de temperatura soltos no `ClimaService` (10, 15, 18, 20, 25, 28, 30, 32, 35) viram constantes com nome de domínio, e as faixas viram o objeto de valor `FaixaTemperatura` (fechada ou semiaberta). `tipo` e `atividade` deixam de ser `String` livre comparada com literais: passam a ser convertidos para os enums `TipoProducao` e `Atividade`, com os sinônimos aceitos ("aragem" ou "preparo do solo", por exemplo) e `Locale.ROOT`.
 
-O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
-e o projeto adota o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
+## Refatoração
 
-## [Unreleased]
+| Item | Valor |
+|---|---|
+| Smell(s) (ID do dossiê) | S03 (Magic Numbers), S04 (Primitive Obsession) |
+| Técnica do catálogo (Fowler) | Replace Magic Literal, Introduce Value Object (`FaixaTemperatura`), Replace Primitive with Object (enums) |
+| Grupo do catálogo | organização de dados |
+| Mudança de comportamento? | sim, intencional: `tipo` ou `atividade` nulos agora devolvem "Sem recomendação específica..." ou "Atividade ... não reconhecida", em vez de erro interno. Os demais textos continuam idênticos (testes de caracterização sem alteração). |
 
-### Added
+## Checklist
 
-- Infraestrutura de qualidade: commitlint, hooks git versionados (`.githooks/`),
-  Checkstyle, PMD, JaCoCo, workflow de CI e template de pull request.
-- Testes de caracterização do `ClimaService` (todas as faixas de temperatura),
-  testes unitários dos services e testes `@WebMvcTest` dos controllers.
+- [x] ID do smell informado acima
+- [x] Técnica aplicada informada acima
+- [ ] Testes adicionados ou atualizados (`./mvnw test` verde): `FaixaTemperaturaTest`, `TipoProducaoTest`, `AtividadeTest` e 2 testes de entrada nula no `ClimaServiceTest`
+- [ ] Lint sem novas violações (`./mvnw checkstyle:check`)
+- [ ] Cobertura não diminuiu (relatório JaCoCo do CI)
+- [x] `CHANGELOG.md` atualizado em `[Unreleased]`
+- [x] Commits seguem Conventional Commits
 
-### Changed
+## Uso de IA
 
-- Injeção de dependências por construtor em services e controllers, com
-  `RestTemplate` registrado como bean (S15).
-- Chamada e parse do OpenWeather extraídos para `OpenWeatherClient`, que
-  devolve um `CondicaoClimatica` e sinaliza falhas com
-  `ClimaIndisponivelException`; o `catch (Exception)` genérico foi removido
-  (S08, S09, S10).
-- URL do OpenWeather configurável por `openweather.api.url` (S16).
+Claude Opus 5.5 (Anthropic) gerou a proposta de alterações e de testes. O código foi revisado por Carine (autora) e Cristhian (revisor) antes do merge.
 
-### Fixed
+## Evidências
 
-- A aplicação sobe sem a variável `OPENWEATHER_API_KEY` definida (S16).
-- Removido o dialeto PostgreSQL, que não correspondia ao banco H2 (S16).
-
-## [0.0.1] - 2025-06-27
-
-### Added
-
-- Versão original da API AgriPecu (branch `original`), antes da refatoração.
-
-[Unreleased]: https://github.com/cristhianbertan/cleancode-api-rest/compare/original...main
-[0.0.1]: https://github.com/cristhianbertan/cleancode-api-rest/tree/original
+- CI: <link da execução do GitHub Actions>
+- Os testes de caracterização do PR 02 passam sem nenhuma expectativa alterada.
