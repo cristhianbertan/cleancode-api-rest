@@ -9,6 +9,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.AgriPecu.AgriPecu.client.OpenWeatherClient;
 import com.AgriPecu.AgriPecu.model.ClimaAvaliacaoResponse;
 import com.AgriPecu.AgriPecu.model.ClimaRequest;
 import com.AgriPecu.AgriPecu.model.ClimaResponse;
@@ -38,8 +39,9 @@ class ClimaServiceTest {
     void setUp() {
         restTemplate = mock(RestTemplate.class);
         consultaClimaService = mock(ConsultaClimaService.class);
-        climaService = new ClimaService(restTemplate, new ObjectMapper(), consultaClimaService,
+        OpenWeatherClient client = new OpenWeatherClient(restTemplate, new ObjectMapper(),
                 "chave-teste", "http://localhost/weather");
+        climaService = new ClimaService(client, consultaClimaService);
     }
 
     private void climaAtual(double temperatura, String descricao) {
