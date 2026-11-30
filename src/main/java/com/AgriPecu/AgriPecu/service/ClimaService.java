@@ -16,6 +16,9 @@ public class ClimaService {
     @Value("${openweather.api.key}")
     private String apiKey;
 
+    @Value("${openweather.api.url}")
+    private String apiUrl;
+
     private final RestTemplate restTemplate = new RestTemplate();
     private final ObjectMapper mapper = new ObjectMapper();
 
@@ -27,7 +30,7 @@ public class ClimaService {
         String tipo = request.getTipo();
         String atividade = request.getAtividade();
 
-        String url = String.format("https://api.openweathermap.org/data/2.5/weather?q=%s&appid=%s&units=metric&lang=pt_br",cidade, apiKey);
+        String url = String.format("%s?q=%s&appid=%s&units=metric&lang=pt_br", apiUrl, cidade, apiKey);
 
         try {
             String json = restTemplate.getForObject(url, String.class);
@@ -153,7 +156,7 @@ public class ClimaService {
     }
 
     public ClimaAvaliacaoResponse avaliarClima(String cidade) {
-        String url = String.format("https://api.openweathermap.org/data/2.5/weather?q=%s&appid=%s&units=metric&lang=pt_br", cidade, apiKey);
+        String url = String.format("%s?q=%s&appid=%s&units=metric&lang=pt_br", apiUrl, cidade, apiKey);
         try {
             String json = restTemplate.getForObject(url, String.class);
             JsonNode root = mapper.readTree(json);
