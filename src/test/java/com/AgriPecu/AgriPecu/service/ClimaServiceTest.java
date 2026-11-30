@@ -95,6 +95,49 @@ class ClimaServiceTest {
         assertEquals(esperado, response.getRecomendacao());
     }
 
+    @ParameterizedTest(name = "pecuaria/{0} a {1}°C")
+    @CsvSource(delimiter = '|', value = {
+        "pasto             | 18.0 | céu limpo | Temperatura ideal para pastoreio.",
+        "pastoreio         | 28.0 | céu limpo | Temperatura ideal para pastoreio.",
+        "pasto             | 17.9 | céu limpo | Temperatura fora do ideal para pastoreio.",
+        "pasto             | 30.0 | céu limpo | Temperatura fora do ideal para pastoreio.",
+        "pasto             | 32.0 | céu limpo | Temperatura fora do ideal para pastoreio.",
+        "pastoreio         | 32.1 | céu limpo | Temperatura alta. Estresse térmico possível. Reforçar hidratação.",
+        "confinamento      | 28.0 | céu limpo | Temperatura adequada para manejo de animais.",
+        "manejo            |  5.0 | céu limpo | Temperatura adequada para manejo de animais.",
+        "manejo            | 28.1 | céu limpo | Alta temperatura. Prover sombra e água para os animais.",
+        "reproducao        | 20.0 | céu limpo | Temperatura ideal para reprodução e parto.",
+        "parto             | 28.0 | céu limpo | Temperatura ideal para reprodução e parto.",
+        "reproducao        | 19.9 | céu limpo | Temperatura inadequada para reprodução. Pode afetar fertilidade.",
+        "parto             | 28.1 | céu limpo | Temperatura inadequada para reprodução. Pode afetar fertilidade.",
+        "leite             | 18.0 | céu limpo | Condições ideais para produção de leite.",
+        "producao de leite | 25.0 | céu limpo | Condições ideais para produção de leite.",
+        "leite             | 25.1 | céu limpo | Temperatura fora do ideal para alta produtividade leiteira.",
+        "leite             | 30.0 | céu limpo | Temperatura fora do ideal para alta produtividade leiteira.",
+        "leite             | 10.0 | céu limpo | Temperatura fora do ideal para alta produtividade leiteira.",
+        "leite             | 30.1 | céu limpo | Temperatura alta. Redução na produção de leite esperada.",
+        "colheita          | 25.0 | céu limpo | Atividade pecuária não reconhecida.",
+    })
+    void deveRecomendarParaPecuaria(String atividade, double temperatura, String descricao, String esperado) {
+        ClimaResponse response = recomendar("pecuaria", atividade, temperatura, descricao);
+
+        assertEquals(esperado, response.getRecomendacao());
+    }
+
+    @Test
+    void deveIgnorarChuvaNaPecuaria() {
+        ClimaResponse response = recomendar("pecuaria", "pasto", 20.0, "chuva forte");
+
+        assertEquals("Temperatura ideal para pastoreio.", response.getRecomendacao());
+    }
+
+    @Test
+    void deveResponderSemRecomendacaoParaTipoDesconhecido() {
+        ClimaResponse response = recomendar("piscicultura", "colheita", 25.0, "céu limpo");
+
+        assertEquals("Sem recomendação específica para essa atividade.", response.getRecomendacao());
+    }
+
     @Test
     void deveIgnorarMaiusculasNoTipoENaAtividade() {
         ClimaResponse response = recomendar("AGRICULTURA", "Colheita", 25.0, "céu limpo");
