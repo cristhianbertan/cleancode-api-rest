@@ -2,7 +2,6 @@ package com.AgriPecu.AgriPecu.service;
 
 import com.AgriPecu.AgriPecu.model.ConsultaClima;
 import com.AgriPecu.AgriPecu.repository.ConsultaClimaRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.CacheConfig;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
@@ -15,8 +14,11 @@ import java.util.Optional;
 @CacheConfig(cacheNames = "consultasClima")
 public class ConsultaClimaService {
 
-    @Autowired
-    private ConsultaClimaRepository consultaClimaRepository;
+    private final ConsultaClimaRepository consultaClimaRepository;
+
+    public ConsultaClimaService(ConsultaClimaRepository consultaClimaRepository) {
+        this.consultaClimaRepository = consultaClimaRepository;
+    }
 
     @Cacheable(key = "'allConsultas'")
     public List<ConsultaClima> getAllConsultas() {
