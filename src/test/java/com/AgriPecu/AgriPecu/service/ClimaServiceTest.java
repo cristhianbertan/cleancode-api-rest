@@ -1,12 +1,15 @@
 package com.AgriPecu.AgriPecu.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.AgriPecu.AgriPecu.model.ClimaAvaliacaoResponse;
 import com.AgriPecu.AgriPecu.model.ClimaRequest;
 import com.AgriPecu.AgriPecu.model.ClimaResponse;
 import com.AgriPecu.AgriPecu.model.ConsultaClima;
@@ -16,6 +19,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.ArgumentCaptor;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 
 /**
@@ -166,5 +170,79 @@ class ClimaServiceTest {
         verify(restTemplate).getForObject(
                 eq("http://localhost/weather?q=" + CIDADE + "&appid=chave-teste&units=metric&lang=pt_br"),
                 eq(String.class));
+    }
+
+    @ParameterizedTest(name = "avaliar {0}°C com \"{1}\"")
+    @CsvSource(delimiter = '|', value = {
+        "25.0 | céu limpo  | Clima favorável para atividades no campo.",
+        "10.0 | céu limpo  | Clima favorável para atividades no campo.",
+        "35.0 | nublado    | Clima favorável para atividades no campo.",
+        "9.9  | céu limpo  | Clima desfavorável. Risco de interrupções no campo.",
+        "35.1 | céu limpo  | Clima desfavorável. Risco de interrupções no campo.",
+        "25.0 | chuva leve | Clima desfavorável. Risco de interrupções no campo.",
+        "25.0 | tempestade | Clima desfavorável. Risco de interrupções no campo.",
+    })
+    void deveAvaliarClima(double temperatura, String descricao, String esperado) {
+        climaAtual(temperatura, descricao);
+
+        ClimaAvaliacaoResponse response = climaService.avaliarClima(CIDADE);
+
+        assertEquals(CIDADE, response.getCidade());
+        assertEquals(descricao + ", " + temperatura + "°C", response.getClima());
+        assertEquals(esperado, response.getAvaliacao());
+    }
+
+    @Test
+    void deveRegistrarAvaliacaoNoHistorico() {
+        climaAtual(25.0, "céu limpo");
+
+        climaService.avaliarClima(CIDADE);
+
+        ArgumentCaptor<ConsultaClima> captor = ArgumentCaptor.forClass(ConsultaClima.class);
+        verify(consultaClimaService).createConsulta(captor.capture());
+        ConsultaClima salva = captor.getValue();
+        assertEquals(CIDADE, salva.getCidade());
+        assertEquals("céu limpo, 25.0°C", salva.getCondicoesAtuais());
+        assertEquals("Clima favorável para atividades no campo.", salva.getAvaliacao());
+        assertNull(salva.getTipo());
+    }
+
+    @Test
+    void deveResponderIndisponivelQuandoApiFalhaNaRecomendacao() {
+        when(restTemplate.getForObject(anyString(), eq(String.class)))
+                .thenThrow(new RestClientException("timeout"));
+
+        ClimaResponse response = climaService.gerarRecomendacao(requisicao("agricultura", "colheita"));
+
+        assertEquals("Indisponível", response.getCondicoesAtuais());
+        assertEquals("Erro ao consultar dados climáticos: timeout", response.getRecomendacao());
+        ArgumentCaptor<ConsultaClima> captor = ArgumentCaptor.forClass(ConsultaClima.class);
+        verify(consultaClimaService).createConsulta(captor.capture());
+        assertEquals("Indisponível", captor.getValue().getCondicoesAtuais());
+        assertEquals("Erro ao consultar dados climáticos: timeout", captor.getValue().getAvaliacao());
+    }
+
+    @Test
+    void deveResponderIndisponivelQuandoRespostaNaoTemDescricao() {
+        when(restTemplate.getForObject(anyString(), eq(String.class))).thenReturn("{\"main\":{\"temp\":20.0}}");
+
+        ClimaResponse response = climaService.gerarRecomendacao(requisicao("agricultura", "colheita"));
+
+        assertEquals("Indisponível", response.getCondicoesAtuais());
+        assertTrue(response.getRecomendacao().startsWith("Erro ao consultar dados climáticos"));
+    }
+
+    @Test
+    void deveResponderIndisponivelQuandoApiFalhaNaAvaliacao() {
+        when(restTemplate.getForObject(anyString(), eq(String.class)))
+                .thenThrow(new RestClientException("timeout"));
+
+        ClimaAvaliacaoResponse response = climaService.avaliarClima(CIDADE);
+
+        assertEquals("Indisponível", response.getClima());
+        assertEquals("Erro ao consultar clima: timeout", response.getAvaliacao());
+        ArgumentCaptor<ConsultaClima> captor = ArgumentCaptor.forClass(ConsultaClima.class);
+        verify(consultaClimaService).createConsulta(captor.capture());
+        assertEquals("Erro ao consultar clima: timeout", captor.getValue().getAvaliacao());
     }
 }
