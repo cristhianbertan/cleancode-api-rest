@@ -12,6 +12,15 @@ e o projeto adota o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 - Infraestrutura de qualidade: commitlint, hooks git versionados (`.githooks/`),
   Checkstyle, PMD, JaCoCo, workflow de CI e template de pull request.
 
+### Changed
+
+- URL do OpenWeather configurável por `openweather.api.url` (S16).
+
+### Fixed
+
+- A aplicação sobe sem a variável `OPENWEATHER_API_KEY` definida (S16).
+- Removido o dialeto PostgreSQL, que não correspondia ao banco H2 (S16).
+
 ## [0.0.1] - 2025-06-27
 
 ### Added
