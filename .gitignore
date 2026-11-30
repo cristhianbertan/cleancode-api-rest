@@ -36,3 +36,6 @@ log/
 # Segredos locais
 variables.env
 .env
+
+# Node (commitlint)
+node_modules/
