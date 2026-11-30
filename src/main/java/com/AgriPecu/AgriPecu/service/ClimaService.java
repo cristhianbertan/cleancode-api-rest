@@ -7,6 +7,7 @@ import com.AgriPecu.AgriPecu.domain.Atividade;
 import com.AgriPecu.AgriPecu.domain.FaixaTemperatura;
 import com.AgriPecu.AgriPecu.domain.TipoProducao;
 import com.AgriPecu.AgriPecu.model.*;
+import com.AgriPecu.AgriPecu.service.recomendacao.RecomendacaoService;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -18,17 +19,9 @@ public class ClimaService {
     private static final String INDISPONIVEL = "Indisponível";
     private static final String ERRO_RECOMENDACAO = "Erro ao consultar dados climáticos: ";
     private static final String ERRO_AVALIACAO = "Erro ao consultar clima: ";
-    private static final String AGRICOLA_NAO_RECONHECIDA = "Atividade agrícola não reconhecida.";
     private static final String PECUARIA_NAO_RECONHECIDA = "Atividade pecuária não reconhecida.";
     private static final String SEM_RECOMENDACAO = "Sem recomendação específica para essa atividade.";
 
-    private static final FaixaTemperatura COLHEITA_IDEAL = FaixaTemperatura.fechada(20, 30);
-    private static final double PLANTIO_MINIMA = 10;
-    private static final FaixaTemperatura PLANTIO_IDEAL = FaixaTemperatura.fechada(18, 30);
-    private static final FaixaTemperatura PLANTIO_ACEITAVEL = FaixaTemperatura.semiAberta(15, 18);
-    private static final double PLANTIO_MAXIMA = 35;
-    private static final FaixaTemperatura ARAGEM_IDEAL = FaixaTemperatura.fechada(20, 30);
-    private static final double PULVERIZACAO_MAXIMA = 30;
     private static final FaixaTemperatura PASTOREIO_IDEAL = FaixaTemperatura.fechada(18, 28);
     private static final double PASTOREIO_ESTRESSE_TERMICO = 32;
     private static final double MANEJO_MAXIMA = 28;
@@ -39,10 +32,14 @@ public class ClimaService {
     private static final double CAMPO_MAXIMA = 35;
 
     private final OpenWeatherClient openWeatherClient;
+    private final RecomendacaoService recomendacaoService;
     private final ConsultaClimaService consultaClimaService;
 
-    public ClimaService(OpenWeatherClient openWeatherClient, ConsultaClimaService consultaClimaService) {
+    public ClimaService(OpenWeatherClient openWeatherClient,
+                        RecomendacaoService recomendacaoService,
+                        ConsultaClimaService consultaClimaService) {
         this.openWeatherClient = openWeatherClient;
+        this.recomendacaoService = recomendacaoService;
         this.consultaClimaService = consultaClimaService;
     }
 
@@ -60,7 +57,7 @@ public class ClimaService {
         }
 
         String condicoesAtuais = clima.resumo();
-        String recomendacao = gerarTextoRecomendacao(clima.temperatura(), clima.descricao(), tipo, atividade);
+        String recomendacao = gerarTextoRecomendacao(clima, tipo, atividade);
 
         ConsultaClima novaConsulta = new ConsultaClima(cidade, tipo, atividade, recomendacao, condicoesAtuais);
         consultaClimaService.createConsulta(novaConsulta);
@@ -75,65 +72,18 @@ public class ClimaService {
     public List<ConsultaClima> getHistorico() {
         return consultaClimaService.getAllConsultas();
     }
-    private String gerarTextoRecomendacao(double temp, String condicao, String tipo, String atividade) {
+    private String gerarTextoRecomendacao(CondicaoClimatica clima, String tipo, String atividade) {
         Optional<TipoProducao> tipoProducao = TipoProducao.de(tipo);
         if (tipoProducao.isEmpty()) {
             return SEM_RECOMENDACAO;
         }
         switch (tipoProducao.get()) {
             case AGRICULTURA:
-                return gerarRecomendacaoAgricultura(temp, condicao, atividade);
+                return recomendacaoService.recomendar(TipoProducao.AGRICULTURA, atividade, clima);
             case PECUARIA:
-                return gerarRecomendacaoPecuaria(temp, atividade);
+                return gerarRecomendacaoPecuaria(clima.temperatura(), atividade);
             default:
                 return SEM_RECOMENDACAO;
-        }
-    }
-
-    private String gerarRecomendacaoAgricultura(double temp, String condicao, String atividade) {
-        Optional<Atividade> atividadeAgricola = Atividade.de(TipoProducao.AGRICULTURA, atividade);
-        if (atividadeAgricola.isEmpty()) {
-            return AGRICOLA_NAO_RECONHECIDA;
-        }
-        switch (atividadeAgricola.get()) {
-            case COLHEITA:
-                if (condicao.toLowerCase().contains("chuva")) {
-                    return "Adiar colheita. Previsão de chuva pode prejudicar a qualidade.";
-                } else if (COLHEITA_IDEAL.contem(temp)) {
-                    return "Clima ideal para colheita. Aproveite o tempo seco.";
-                } else {
-                    return "Temperatura fora do ideal para colheita. Avaliar riscos.";
-                }
-
-            case PLANTIO:
-                if (temp < PLANTIO_MINIMA) {
-                    return "Muito frio para plantio. Risco alto de prejudicar germinação.";
-                } else if (PLANTIO_IDEAL.contem(temp)) {
-                    return "Condições ideais para plantio. Culturas recomendadas: Milho, Feijão, Soja.";
-                } else if (PLANTIO_ACEITAVEL.contem(temp)) {
-                    return "Temperatura aceitável para plantio. Recomendado: Trigo.";
-                } else if (temp > PLANTIO_MAXIMA) {
-                    return "Temperatura muito alta. Risco de queimar mudas.";
-                } else {
-                    return "Temperatura fora do ideal. Avaliar cultura específica.";
-                }
-
-            case ARAGEM:
-                if (ARAGEM_IDEAL.contem(temp)) {
-                    return "Temperatura adequada para preparo do solo. Verifique umidade do solo.";
-                } else {
-                    return "Temperatura fora do ideal para aragem. Aguardar melhores condições.";
-                }
-
-            case PULVERIZACAO:
-                if (temp < PULVERIZACAO_MAXIMA) {
-                    return "Boa temperatura para pulverização. Evite dias com vento forte.";
-                } else {
-                    return "Evitar pulverização. Temperatura alta pode causar evaporação e deriva.";
-                }
-
-            default:
-                return AGRICOLA_NAO_RECONHECIDA;
         }
     }
 
