@@ -13,27 +13,37 @@ e o projeto adota o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   Checkstyle, PMD, JaCoCo, workflow de CI e template de pull request.
 - Testes de caracterização do `ClimaService` (todas as faixas de temperatura),
   testes unitários dos services e testes `@WebMvcTest` dos controllers.
-<<<<<<< HEAD
-=======
 
 ### Changed
 
 - Injeção de dependências por construtor em services e controllers, com
   `RestTemplate` registrado como bean (S15).
+- Chamada e parse do OpenWeather extraídos para `OpenWeatherClient`, que
+  devolve um `CondicaoClimatica` e sinaliza falhas com
+  `ClimaIndisponivelException`; o `catch (Exception)` genérico foi removido
+  (S08, S09, S10).
+- Limites de temperatura nomeados como constantes e faixas representadas
+  por `FaixaTemperatura` (S03).
+- `tipo` e `atividade` convertidos para os enums `TipoProducao` e
+  `Atividade`, com os sinônimos aceitos (S04).
+- Regras de recomendação reescritas com o padrão Strategy: uma
+  `RegraRecomendacao` por atividade, escolhida pelo `RecomendacaoService`.
+  Os switches aninhados (CCN 18) foram removidos (S01, S02, S05).
+- Avaliação de clima extraída para `AvaliadorClima` (S08).
+- **Contrato da API**: `/usuarios` e `/consultas` respondem com DTOs.
+  A senha do usuário não aparece mais nas respostas e a consulta traz
+  `usuarioId` no lugar do objeto `usuario` (S13).
+- Services sinalizam recurso inexistente com `RecursoNaoEncontradoException`,
+  convertida em 404 por um `@RestControllerAdvice`. O 404 de usuário agora
+  traz a mensagem no corpo (S07).
 - URL do OpenWeather configurável por `openweather.api.url` (S16).
 
 ### Fixed
 
-- A aplicação sobe sem a variável `OPENWEATHER_API_KEY` definida (S16).
-- Removido o dialeto PostgreSQL, que não correspondia ao banco H2 (S16).
->>>>>>> main
-
-### Changed
-
-- URL do OpenWeather configurável por `openweather.api.url` (S16).
-
-### Fixed
-
+- A avaliação de clima passa a reconhecer "Chuva"/"Tempestade" com
+  maiúsculas, como a regra de colheita já fazia.
+- `tipo` ou `atividade` ausentes na requisição de `/clima` agora devolvem
+  a mensagem de "não reconhecido" em vez de um erro interno.
 - A aplicação sobe sem a variável `OPENWEATHER_API_KEY` definida (S16).
 - Removido o dialeto PostgreSQL, que não correspondia ao banco H2 (S16).
 

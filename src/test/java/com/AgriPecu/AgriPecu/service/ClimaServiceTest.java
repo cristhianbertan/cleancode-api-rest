@@ -9,11 +9,22 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.AgriPecu.AgriPecu.client.OpenWeatherClient;
 import com.AgriPecu.AgriPecu.model.ClimaAvaliacaoResponse;
 import com.AgriPecu.AgriPecu.model.ClimaRequest;
 import com.AgriPecu.AgriPecu.model.ClimaResponse;
 import com.AgriPecu.AgriPecu.model.ConsultaClima;
+import com.AgriPecu.AgriPecu.service.recomendacao.RecomendacaoService;
+import com.AgriPecu.AgriPecu.service.recomendacao.RegraAragem;
+import com.AgriPecu.AgriPecu.service.recomendacao.RegraColheita;
+import com.AgriPecu.AgriPecu.service.recomendacao.RegraManejo;
+import com.AgriPecu.AgriPecu.service.recomendacao.RegraPastoreio;
+import com.AgriPecu.AgriPecu.service.recomendacao.RegraPlantio;
+import com.AgriPecu.AgriPecu.service.recomendacao.RegraProducaoLeite;
+import com.AgriPecu.AgriPecu.service.recomendacao.RegraPulverizacao;
+import com.AgriPecu.AgriPecu.service.recomendacao.RegraReproducao;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -38,8 +49,12 @@ class ClimaServiceTest {
     void setUp() {
         restTemplate = mock(RestTemplate.class);
         consultaClimaService = mock(ConsultaClimaService.class);
-        climaService = new ClimaService(restTemplate, new ObjectMapper(), consultaClimaService,
+        OpenWeatherClient client = new OpenWeatherClient(restTemplate, new ObjectMapper(),
                 "chave-teste", "http://localhost/weather");
+        RecomendacaoService recomendacaoService = new RecomendacaoService(List.of(
+                new RegraColheita(), new RegraPlantio(), new RegraAragem(), new RegraPulverizacao(),
+                new RegraPastoreio(), new RegraManejo(), new RegraReproducao(), new RegraProducaoLeite()));
+        climaService = new ClimaService(client, recomendacaoService, new AvaliadorClima(), consultaClimaService);
     }
 
     private void climaAtual(double temperatura, String descricao) {
@@ -137,6 +152,20 @@ class ClimaServiceTest {
         ClimaResponse response = recomendar("piscicultura", "colheita", 25.0, "céu limpo");
 
         assertEquals("Sem recomendação específica para essa atividade.", response.getRecomendacao());
+    }
+
+    @Test
+    void deveResponderSemRecomendacaoQuandoTipoNaoInformado() {
+        ClimaResponse response = recomendar(null, "colheita", 25.0, "céu limpo");
+
+        assertEquals("Sem recomendação específica para essa atividade.", response.getRecomendacao());
+    }
+
+    @Test
+    void deveResponderAtividadeNaoReconhecidaQuandoAtividadeNaoInformada() {
+        ClimaResponse response = recomendar("agricultura", null, 25.0, "céu limpo");
+
+        assertEquals("Atividade agrícola não reconhecida.", response.getRecomendacao());
     }
 
     @Test

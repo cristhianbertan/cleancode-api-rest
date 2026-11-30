@@ -1,14 +1,16 @@
 package com.AgriPecu.AgriPecu.service;
 
+import com.AgriPecu.AgriPecu.exception.RecursoNaoEncontradoException;
 import com.AgriPecu.AgriPecu.model.Usuario;
 import com.AgriPecu.AgriPecu.repository.UsuarioRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class UsuarioService {
+
+    private static final String NAO_ENCONTRADO = "Usuário não encontrado.";
 
     private final UsuarioRepository usuarioRepository;
 
@@ -20,8 +22,9 @@ public class UsuarioService {
         return usuarioRepository.findAll();
     }
 
-    public Optional<Usuario> getUsuarioById(Long id) {
-        return usuarioRepository.findById(id);
+    public Usuario getUsuarioById(Long id) {
+        return usuarioRepository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException(NAO_ENCONTRADO));
     }
 
     public Usuario createUsuario(Usuario usuario) {
@@ -29,22 +32,17 @@ public class UsuarioService {
     }
 
     public Usuario updateUsuario(Long id, Usuario usuarioDetails) {
-        Optional<Usuario> optionalUsuario = usuarioRepository.findById(id);
-        if (optionalUsuario.isPresent()) {
-            Usuario usuario = optionalUsuario.get();
-            usuario.setNome(usuarioDetails.getNome());
-            usuario.setEmail(usuarioDetails.getEmail());
-            usuario.setSenha(usuarioDetails.getSenha());
-            return usuarioRepository.save(usuario);
-        }
-        return null;
+        Usuario usuario = getUsuarioById(id);
+        usuario.setNome(usuarioDetails.getNome());
+        usuario.setEmail(usuarioDetails.getEmail());
+        usuario.setSenha(usuarioDetails.getSenha());
+        return usuarioRepository.save(usuario);
     }
 
-    public boolean deleteUsuario(Long id) {
-        if (usuarioRepository.existsById(id)) {
-            usuarioRepository.deleteById(id);
-            return true;
+    public void deleteUsuario(Long id) {
+        if (!usuarioRepository.existsById(id)) {
+            throw new RecursoNaoEncontradoException(NAO_ENCONTRADO);
         }
-        return false;
+        usuarioRepository.deleteById(id);
     }
 }
