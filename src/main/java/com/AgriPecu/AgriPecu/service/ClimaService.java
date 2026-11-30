@@ -3,14 +3,11 @@ package com.AgriPecu.AgriPecu.service;
 import com.AgriPecu.AgriPecu.client.ClimaIndisponivelException;
 import com.AgriPecu.AgriPecu.client.CondicaoClimatica;
 import com.AgriPecu.AgriPecu.client.OpenWeatherClient;
-import com.AgriPecu.AgriPecu.domain.FaixaTemperatura;
-import com.AgriPecu.AgriPecu.domain.TipoProducao;
 import com.AgriPecu.AgriPecu.model.*;
 import com.AgriPecu.AgriPecu.service.recomendacao.RecomendacaoService;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class ClimaService {
@@ -18,7 +15,6 @@ public class ClimaService {
     private static final String INDISPONIVEL = "Indisponível";
     private static final String ERRO_RECOMENDACAO = "Erro ao consultar dados climáticos: ";
     private static final String ERRO_AVALIACAO = "Erro ao consultar clima: ";
-    private static final String SEM_RECOMENDACAO = "Sem recomendação específica para essa atividade.";
 
     private static final double CAMPO_MINIMA = 10;
     private static final double CAMPO_MAXIMA = 35;
@@ -49,7 +45,7 @@ public class ClimaService {
         }
 
         String condicoesAtuais = clima.resumo();
-        String recomendacao = gerarTextoRecomendacao(clima, tipo, atividade);
+        String recomendacao = recomendacaoService.recomendar(tipo, atividade, clima);
 
         ConsultaClima novaConsulta = new ConsultaClima(cidade, tipo, atividade, recomendacao, condicoesAtuais);
         consultaClimaService.createConsulta(novaConsulta);
@@ -64,21 +60,6 @@ public class ClimaService {
     public List<ConsultaClima> getHistorico() {
         return consultaClimaService.getAllConsultas();
     }
-    private String gerarTextoRecomendacao(CondicaoClimatica clima, String tipo, String atividade) {
-        Optional<TipoProducao> tipoProducao = TipoProducao.de(tipo);
-        if (tipoProducao.isEmpty()) {
-            return SEM_RECOMENDACAO;
-        }
-        switch (tipoProducao.get()) {
-            case AGRICULTURA:
-                return recomendacaoService.recomendar(TipoProducao.AGRICULTURA, atividade, clima);
-            case PECUARIA:
-                return recomendacaoService.recomendar(TipoProducao.PECUARIA, atividade, clima);
-            default:
-                return SEM_RECOMENDACAO;
-        }
-    }
-
     public ClimaAvaliacaoResponse avaliarClima(String cidade) {
         CondicaoClimatica condicaoClimatica;
         try {

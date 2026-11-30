@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.AgriPecu.AgriPecu.client.CondicaoClimatica;
 import com.AgriPecu.AgriPecu.domain.Atividade;
-import com.AgriPecu.AgriPecu.domain.TipoProducao;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -32,7 +31,7 @@ class RecomendacaoServiceTest {
                 regraFixa(Atividade.COLHEITA, "regra de colheita"),
                 regraFixa(Atividade.PLANTIO, "regra de plantio")));
 
-        assertEquals("regra de plantio", service.recomendar(TipoProducao.AGRICULTURA, "plantio", CLIMA));
+        assertEquals("regra de plantio", service.recomendar("agricultura", "plantio", CLIMA));
     }
 
     @Test
@@ -40,8 +39,16 @@ class RecomendacaoServiceTest {
         RecomendacaoService service = new RecomendacaoService(List.of());
 
         assertEquals("Atividade agrícola não reconhecida.",
-                service.recomendar(TipoProducao.AGRICULTURA, "irrigacao", CLIMA));
+                service.recomendar("agricultura", "irrigacao", CLIMA));
         assertEquals("Atividade pecuária não reconhecida.",
-                service.recomendar(TipoProducao.PECUARIA, "colheita", CLIMA));
+                service.recomendar("pecuaria", "colheita", CLIMA));
+    }
+
+    @Test
+    void deveResponderSemRecomendacaoParaTipoDesconhecido() {
+        RecomendacaoService service = new RecomendacaoService(List.of(regraFixa(Atividade.COLHEITA, "x")));
+
+        assertEquals("Sem recomendação específica para essa atividade.",
+                service.recomendar("piscicultura", "colheita", CLIMA));
     }
 }
