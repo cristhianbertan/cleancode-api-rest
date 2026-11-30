@@ -7,7 +7,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/usuarios")
@@ -27,9 +26,7 @@ public class UsuarioController {
 
     @GetMapping("/{id}")
     public ResponseEntity<Usuario> getUsuarioById(@PathVariable Long id) {
-        Optional<Usuario> usuario = usuarioService.getUsuarioById(id);
-        return usuario.map(value -> new ResponseEntity<>(value, HttpStatus.OK))
-                .orElseGet(() -> new ResponseEntity<>(HttpStatus.NOT_FOUND));
+        return ResponseEntity.ok(usuarioService.getUsuarioById(id));
     }
 
     @PostMapping
@@ -40,19 +37,12 @@ public class UsuarioController {
 
     @PutMapping("/{id}")
     public ResponseEntity<Usuario> updateUsuario(@PathVariable Long id, @RequestBody Usuario usuario) {
-        Usuario usuarioAtualizado = usuarioService.updateUsuario(id, usuario);
-        if (usuarioAtualizado != null) {
-            return new ResponseEntity<>(usuarioAtualizado, HttpStatus.OK);
-        }
-        return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        return ResponseEntity.ok(usuarioService.updateUsuario(id, usuario));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<String> deleteUsuario(@PathVariable Long id) {
-        boolean deleted = usuarioService.deleteUsuario(id);
-        if (deleted) {
-            return new ResponseEntity<>("Usuário removido com sucesso!", HttpStatus.OK);
-        }
-        return new ResponseEntity<>("Usuário não encontrado.", HttpStatus.NOT_FOUND);
+        usuarioService.deleteUsuario(id);
+        return ResponseEntity.ok("Usuário removido com sucesso!");
     }
 }
