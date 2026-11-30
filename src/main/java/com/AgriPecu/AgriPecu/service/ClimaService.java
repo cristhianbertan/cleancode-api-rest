@@ -16,18 +16,18 @@ public class ClimaService {
     private static final String ERRO_RECOMENDACAO = "Erro ao consultar dados climáticos: ";
     private static final String ERRO_AVALIACAO = "Erro ao consultar clima: ";
 
-    private static final double CAMPO_MINIMA = 10;
-    private static final double CAMPO_MAXIMA = 35;
-
     private final OpenWeatherClient openWeatherClient;
     private final RecomendacaoService recomendacaoService;
+    private final AvaliadorClima avaliadorClima;
     private final ConsultaClimaService consultaClimaService;
 
     public ClimaService(OpenWeatherClient openWeatherClient,
                         RecomendacaoService recomendacaoService,
+                        AvaliadorClima avaliadorClima,
                         ConsultaClimaService consultaClimaService) {
         this.openWeatherClient = openWeatherClient;
         this.recomendacaoService = recomendacaoService;
+        this.avaliadorClima = avaliadorClima;
         this.consultaClimaService = consultaClimaService;
     }
 
@@ -69,17 +69,8 @@ public class ClimaService {
             return new ClimaAvaliacaoResponse(cidade, INDISPONIVEL, erro);
         }
 
-        double temp = condicaoClimatica.temperatura();
-        String condicao = condicaoClimatica.descricao();
         String clima = condicaoClimatica.resumo();
-
-        String avaliacao;
-
-        if (condicao.contains("chuva") || condicao.contains("tempestade") || temp > CAMPO_MAXIMA || temp < CAMPO_MINIMA) {
-            avaliacao = "Clima desfavorável. Risco de interrupções no campo.";
-        } else {
-            avaliacao = "Clima favorável para atividades no campo.";
-        }
+        String avaliacao = avaliadorClima.avaliar(condicaoClimatica);
 
         ConsultaClima novaAvaliacao = new ConsultaClima(cidade, clima, avaliacao);
         consultaClimaService.createConsulta(novaAvaliacao);
