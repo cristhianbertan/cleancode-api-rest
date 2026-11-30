@@ -18,6 +18,8 @@ class AvaliadorClimaTest {
         "35.1 | céu limpo   | false",
         "25.0 | chuva leve  | false",
         "25.0 | tempestade  | false",
+        "25.0 | Chuva forte | false",
+        "25.0 | Tempestade  | false",
     })
     void deveAvaliarTemperaturaEPrecipitacao(double temperatura, String descricao, boolean favoravel) {
         String esperado = favoravel ? AvaliadorClima.FAVORAVEL : AvaliadorClima.DESFAVORAVEL;

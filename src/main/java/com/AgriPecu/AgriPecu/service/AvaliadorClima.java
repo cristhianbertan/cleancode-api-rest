@@ -21,7 +21,6 @@ public class AvaliadorClima {
     }
 
     private boolean temPrecipitacao(CondicaoClimatica clima) {
-        String descricao = clima.descricao();
-        return descricao.contains("chuva") || descricao.contains("tempestade");
+        return clima.descricaoMenciona("chuva") || clima.descricaoMenciona("tempestade");
     }
 }
