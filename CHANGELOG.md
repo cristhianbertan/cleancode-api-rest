@@ -30,6 +30,12 @@ e o projeto adota o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   `RegraRecomendacao` por atividade, escolhida pelo `RecomendacaoService`.
   Os switches aninhados (CCN 18) foram removidos (S01, S02, S05).
 - Avaliação de clima extraída para `AvaliadorClima` (S08).
+- **Contrato da API**: `/usuarios` e `/consultas` respondem com DTOs.
+  A senha do usuário não aparece mais nas respostas e a consulta traz
+  `usuarioId` no lugar do objeto `usuario` (S13).
+- Services sinalizam recurso inexistente com `RecursoNaoEncontradoException`,
+  convertida em 404 por um `@RestControllerAdvice`. O 404 de usuário agora
+  traz a mensagem no corpo (S07).
 - URL do OpenWeather configurável por `openweather.api.url` (S16).
 
 ### Fixed
