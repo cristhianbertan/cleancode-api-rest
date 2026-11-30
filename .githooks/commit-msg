@@ -1,0 +1,8 @@
+#!/bin/sh
+# Valida a mensagem de commit com o commitlint (Conventional Commits).
+# Ativar com: git config core.hooksPath .githooks && npm install
+if [ ! -d node_modules/@commitlint ]; then
+  echo "commitlint não instalado. Rode 'npm install' na raiz do projeto." >&2
+  exit 1
+fi
+npx --no-install commitlint --edit "$1"
