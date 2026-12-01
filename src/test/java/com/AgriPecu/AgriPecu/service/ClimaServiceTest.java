@@ -13,12 +13,12 @@ import com.AgriPecu.AgriPecu.model.ClimaAvaliacaoResponse;
 import com.AgriPecu.AgriPecu.model.ClimaRequest;
 import com.AgriPecu.AgriPecu.model.ClimaResponse;
 import com.AgriPecu.AgriPecu.model.ConsultaClima;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.ArgumentCaptor;
-import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 
@@ -38,11 +38,8 @@ class ClimaServiceTest {
     void setUp() {
         restTemplate = mock(RestTemplate.class);
         consultaClimaService = mock(ConsultaClimaService.class);
-        climaService = new ClimaService();
-        ReflectionTestUtils.setField(climaService, "restTemplate", restTemplate);
-        ReflectionTestUtils.setField(climaService, "consultaClimaService", consultaClimaService);
-        ReflectionTestUtils.setField(climaService, "apiKey", "chave-teste");
-        ReflectionTestUtils.setField(climaService, "apiUrl", "http://localhost/weather");
+        climaService = new ClimaService(restTemplate, new ObjectMapper(), consultaClimaService,
+                "chave-teste", "http://localhost/weather");
     }
 
     private void climaAtual(double temperatura, String descricao) {
