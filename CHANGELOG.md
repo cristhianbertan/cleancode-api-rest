@@ -11,6 +11,8 @@ e o projeto adota o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
 - Infraestrutura de qualidade: commitlint, hooks git versionados (`.githooks/`),
   Checkstyle, PMD, JaCoCo, workflow de CI e template de pull request.
+- Testes de caracterização do `ClimaService` (todas as faixas de temperatura),
+  testes unitários dos services e testes `@WebMvcTest` dos controllers.
 
 ### Changed
 
