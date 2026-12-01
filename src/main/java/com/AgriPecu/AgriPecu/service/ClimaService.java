@@ -48,13 +48,14 @@ public class ClimaService {
         String condicoesAtuais = clima.resumo();
         String recomendacao = recomendacaoService.recomendar(tipo, atividade, clima);
 
-        ConsultaClima novaConsulta = new ConsultaClima(cidade, tipo, atividade, recomendacao, condicoesAtuais);
+        ConsultaClima novaConsulta =
+                ConsultaClima.deRecomendacao(cidade, tipo, atividade, recomendacao, condicoesAtuais);
         consultaClimaService.createConsulta(novaConsulta);
         return new ClimaResponse(cidade, condicoesAtuais, recomendacao);
     }
 
     private String registrarIndisponibilidade(String cidade, String mensagemErro) {
-        consultaClimaService.createConsulta(new ConsultaClima(cidade, INDISPONIVEL, mensagemErro));
+        consultaClimaService.createConsulta(ConsultaClima.deAvaliacao(cidade, INDISPONIVEL, mensagemErro));
         return mensagemErro;
     }
 
@@ -70,7 +71,7 @@ public class ClimaService {
         String clima = condicaoClimatica.resumo();
         String avaliacao = avaliadorClima.avaliar(condicaoClimatica);
 
-        ConsultaClima novaAvaliacao = new ConsultaClima(cidade, clima, avaliacao);
+        ConsultaClima novaAvaliacao = ConsultaClima.deAvaliacao(cidade, clima, avaliacao);
         consultaClimaService.createConsulta(novaAvaliacao);
 
         return new ClimaAvaliacaoResponse(cidade, clima, avaliacao);

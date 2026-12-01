@@ -1,6 +1,14 @@
 package com.AgriPecu.AgriPecu.model;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 
 import java.time.LocalDateTime;
 
@@ -27,20 +35,25 @@ public class ConsultaClima {
         this.dataHoraConsulta = LocalDateTime.now();
     }
 
-    public ConsultaClima(String cidade, String tipo, String atividade, String recomendacao, String condicoesAtuais) {
-        this();
-        this.cidade = cidade;
-        this.tipo = tipo;
-        this.atividade = atividade;
-        this.recomendacao = recomendacao;
-        this.condicoesAtuais = condicoesAtuais;
+    /** Consulta de recomendação (POST /clima): tipo, atividade e recomendação preenchidos. */
+    public static ConsultaClima deRecomendacao(String cidade, String tipo, String atividade,
+                                               String recomendacao, String condicoesAtuais) {
+        ConsultaClima consulta = new ConsultaClima();
+        consulta.cidade = cidade;
+        consulta.tipo = tipo;
+        consulta.atividade = atividade;
+        consulta.recomendacao = recomendacao;
+        consulta.condicoesAtuais = condicoesAtuais;
+        return consulta;
     }
 
-    public ConsultaClima(String cidade, String condicoesAtuais, String avaliacao) {
-        this();
-        this.cidade = cidade;
-        this.condicoesAtuais = condicoesAtuais;
-        this.avaliacao = avaliacao;
+    /** Consulta de avaliação (POST /avaliar) ou registro de falha: só a avaliação preenchida. */
+    public static ConsultaClima deAvaliacao(String cidade, String condicoesAtuais, String avaliacao) {
+        ConsultaClima consulta = new ConsultaClima();
+        consulta.cidade = cidade;
+        consulta.condicoesAtuais = condicoesAtuais;
+        consulta.avaliacao = avaliacao;
+        return consulta;
     }
 
     public Long getId() {

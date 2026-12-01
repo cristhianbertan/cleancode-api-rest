@@ -29,7 +29,7 @@ class ConsultaClimaServiceTest {
     private ConsultaClimaService consultaClimaService;
 
     private static ConsultaClima consulta(String cidade) {
-        return new ConsultaClima(cidade, "agricultura", "colheita", "Clima ideal", "céu limpo, 25.0°C");
+        return ConsultaClima.deRecomendacao(cidade, "agricultura", "colheita", "Clima ideal", "céu limpo, 25.0°C");
     }
 
     @Test
@@ -66,7 +66,7 @@ class ConsultaClimaServiceTest {
     @Test
     void deveAtualizarTodosOsCamposDaConsulta() {
         ConsultaClima existente = consulta("Criciúma");
-        ConsultaClima novosDados = new ConsultaClima("Tubarão", "pecuaria", "leite", "Ideal", "nublado, 20.0°C");
+        ConsultaClima novosDados = ConsultaClima.deRecomendacao("Tubarão", "pecuaria", "leite", "Ideal", "nublado, 20.0°C");
         novosDados.setAvaliacao("Clima favorável para atividades no campo.");
         when(consultaClimaRepository.findById(1L)).thenReturn(Optional.of(existente));
         when(consultaClimaRepository.save(existente)).thenReturn(existente);

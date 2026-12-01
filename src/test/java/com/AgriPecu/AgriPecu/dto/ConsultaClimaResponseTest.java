@@ -13,7 +13,7 @@ class ConsultaClimaResponseTest {
     void deveExporApenasOIdDoUsuario() {
         Usuario usuario = new Usuario("Ana", "ana@email.com", "123");
         usuario.setId(7L);
-        ConsultaClima consulta = new ConsultaClima("Criciuma", "agricultura", "colheita", "Ideal", "nublado, 25.0°C");
+        ConsultaClima consulta = ConsultaClima.deRecomendacao("Criciuma", "agricultura", "colheita", "Ideal", "nublado, 25.0°C");
         consulta.setUsuario(usuario);
 
         ConsultaClimaResponse resposta = ConsultaClimaResponse.de(consulta);
@@ -26,7 +26,7 @@ class ConsultaClimaResponseTest {
 
     @Test
     void deveAceitarConsultaSemUsuario() {
-        ConsultaClima consulta = new ConsultaClima("Criciuma", "nublado, 25.0°C", "Favorável");
+        ConsultaClima consulta = ConsultaClima.deAvaliacao("Criciuma", "nublado, 25.0°C", "Favorável");
 
         assertNull(ConsultaClimaResponse.de(consulta).usuarioId());
     }

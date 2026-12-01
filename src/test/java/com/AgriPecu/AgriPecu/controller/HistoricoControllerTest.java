@@ -26,7 +26,7 @@ class HistoricoControllerTest {
     @Test
     void deveListarHistorico() throws Exception {
         when(consultaClimaService.getAllConsultas())
-                .thenReturn(List.of(new ConsultaClima("Criciuma", "nublado, 25.0", "Clima ideal.")));
+                .thenReturn(List.of(ConsultaClima.deAvaliacao("Criciuma", "nublado, 25.0", "Clima ideal.")));
 
         mockMvc.perform(get("/historico"))
                 .andExpect(status().isOk())
