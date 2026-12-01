@@ -5,7 +5,9 @@ import br.com.agripecu.dto.ClimaAvaliacaoResponse;
 import br.com.agripecu.dto.ClimaRequest;
 import br.com.agripecu.dto.ClimaResponse;
 import br.com.agripecu.service.ClimaService;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 public class ClimaController {
