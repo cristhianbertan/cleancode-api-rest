@@ -3,7 +3,10 @@ package com.AgriPecu.AgriPecu.service;
 import com.AgriPecu.AgriPecu.client.ClimaIndisponivelException;
 import com.AgriPecu.AgriPecu.client.CondicaoClimatica;
 import com.AgriPecu.AgriPecu.client.OpenWeatherClient;
-import com.AgriPecu.AgriPecu.model.*;
+import com.AgriPecu.AgriPecu.dto.ClimaAvaliacaoResponse;
+import com.AgriPecu.AgriPecu.dto.ClimaRequest;
+import com.AgriPecu.AgriPecu.dto.ClimaResponse;
+import com.AgriPecu.AgriPecu.model.ConsultaClima;
 import com.AgriPecu.AgriPecu.service.recomendacao.RecomendacaoService;
 import org.springframework.stereotype.Service;
 

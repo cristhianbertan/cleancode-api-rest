@@ -10,9 +10,9 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.AgriPecu.AgriPecu.client.OpenWeatherClient;
-import com.AgriPecu.AgriPecu.model.ClimaAvaliacaoResponse;
-import com.AgriPecu.AgriPecu.model.ClimaRequest;
-import com.AgriPecu.AgriPecu.model.ClimaResponse;
+import com.AgriPecu.AgriPecu.dto.ClimaAvaliacaoResponse;
+import com.AgriPecu.AgriPecu.dto.ClimaRequest;
+import com.AgriPecu.AgriPecu.dto.ClimaResponse;
 import com.AgriPecu.AgriPecu.model.ConsultaClima;
 import com.AgriPecu.AgriPecu.service.recomendacao.RecomendacaoService;
 import com.AgriPecu.AgriPecu.service.recomendacao.RegraAragem;
