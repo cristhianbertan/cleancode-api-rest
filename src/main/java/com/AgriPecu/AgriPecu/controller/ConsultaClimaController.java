@@ -2,7 +2,6 @@ package com.AgriPecu.AgriPecu.controller;
 
 import com.AgriPecu.AgriPecu.model.ConsultaClima;
 import com.AgriPecu.AgriPecu.service.ConsultaClimaService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -13,8 +12,11 @@ import java.util.List;
 @RequestMapping("/consultas")
 public class ConsultaClimaController {
 
-    @Autowired
-    private ConsultaClimaService consultaClimaService;
+    private final ConsultaClimaService consultaClimaService;
+
+    public ConsultaClimaController(ConsultaClimaService consultaClimaService) {
+        this.consultaClimaService = consultaClimaService;
+    }
 
     @GetMapping
     public List<ConsultaClima> getAllConsultas() {
