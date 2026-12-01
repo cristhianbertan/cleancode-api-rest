@@ -14,7 +14,13 @@ import com.AgriPecu.AgriPecu.model.ClimaAvaliacaoResponse;
 import com.AgriPecu.AgriPecu.model.ClimaRequest;
 import com.AgriPecu.AgriPecu.model.ClimaResponse;
 import com.AgriPecu.AgriPecu.model.ConsultaClima;
+import com.AgriPecu.AgriPecu.service.recomendacao.RecomendacaoService;
+import com.AgriPecu.AgriPecu.service.recomendacao.RegraAragem;
+import com.AgriPecu.AgriPecu.service.recomendacao.RegraColheita;
+import com.AgriPecu.AgriPecu.service.recomendacao.RegraPlantio;
+import com.AgriPecu.AgriPecu.service.recomendacao.RegraPulverizacao;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -41,7 +47,9 @@ class ClimaServiceTest {
         consultaClimaService = mock(ConsultaClimaService.class);
         OpenWeatherClient client = new OpenWeatherClient(restTemplate, new ObjectMapper(),
                 "chave-teste", "http://localhost/weather");
-        climaService = new ClimaService(client, consultaClimaService);
+        RecomendacaoService recomendacaoService = new RecomendacaoService(List.of(
+                new RegraColheita(), new RegraPlantio(), new RegraAragem(), new RegraPulverizacao()));
+        climaService = new ClimaService(client, recomendacaoService, consultaClimaService);
     }
 
     private void climaAtual(double temperatura, String descricao) {
