@@ -51,7 +51,8 @@ class UsuarioControllerTest {
         mockMvc.perform(get("/usuarios"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].nome").value("Ana"))
-                .andExpect(jsonPath("$[0].email").value("ana@email.com"));
+                .andExpect(jsonPath("$[0].email").value("ana@email.com"))
+                .andExpect(jsonPath("$[0].senha").doesNotExist());
     }
 
     @Test
@@ -77,7 +78,8 @@ class UsuarioControllerTest {
 
         mockMvc.perform(post("/usuarios").contentType(MediaType.APPLICATION_JSON).content(JSON_USUARIO))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.nome").value("Ana"));
+                .andExpect(jsonPath("$.nome").value("Ana"))
+                .andExpect(jsonPath("$.senha").doesNotExist());
     }
 
     @Test
