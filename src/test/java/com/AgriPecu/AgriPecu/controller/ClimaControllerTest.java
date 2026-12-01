@@ -6,9 +6,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.AgriPecu.AgriPecu.model.ClimaAvaliacaoResponse;
-import com.AgriPecu.AgriPecu.model.ClimaRequest;
-import com.AgriPecu.AgriPecu.model.ClimaResponse;
+import com.AgriPecu.AgriPecu.dto.ClimaAvaliacaoResponse;
+import com.AgriPecu.AgriPecu.dto.ClimaRequest;
+import com.AgriPecu.AgriPecu.dto.ClimaResponse;
 import com.AgriPecu.AgriPecu.service.ClimaService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

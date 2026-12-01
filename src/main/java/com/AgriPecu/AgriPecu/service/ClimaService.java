@@ -3,11 +3,12 @@ package com.AgriPecu.AgriPecu.service;
 import com.AgriPecu.AgriPecu.client.ClimaIndisponivelException;
 import com.AgriPecu.AgriPecu.client.CondicaoClimatica;
 import com.AgriPecu.AgriPecu.client.OpenWeatherClient;
-import com.AgriPecu.AgriPecu.model.*;
+import com.AgriPecu.AgriPecu.dto.ClimaAvaliacaoResponse;
+import com.AgriPecu.AgriPecu.dto.ClimaRequest;
+import com.AgriPecu.AgriPecu.dto.ClimaResponse;
+import com.AgriPecu.AgriPecu.model.ConsultaClima;
 import com.AgriPecu.AgriPecu.service.recomendacao.RecomendacaoService;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 @Service
 public class ClimaService {
@@ -32,9 +33,9 @@ public class ClimaService {
     }
 
     public ClimaResponse gerarRecomendacao(ClimaRequest request) {
-        String cidade = request.getCidade();
-        String tipo = request.getTipo();
-        String atividade = request.getAtividade();
+        String cidade = request.cidade();
+        String tipo = request.tipo();
+        String atividade = request.atividade();
 
         CondicaoClimatica clima;
         try {
@@ -47,19 +48,17 @@ public class ClimaService {
         String condicoesAtuais = clima.resumo();
         String recomendacao = recomendacaoService.recomendar(tipo, atividade, clima);
 
-        ConsultaClima novaConsulta = new ConsultaClima(cidade, tipo, atividade, recomendacao, condicoesAtuais);
+        ConsultaClima novaConsulta =
+                ConsultaClima.deRecomendacao(cidade, tipo, atividade, recomendacao, condicoesAtuais);
         consultaClimaService.createConsulta(novaConsulta);
         return new ClimaResponse(cidade, condicoesAtuais, recomendacao);
     }
 
     private String registrarIndisponibilidade(String cidade, String mensagemErro) {
-        consultaClimaService.createConsulta(new ConsultaClima(cidade, INDISPONIVEL, mensagemErro));
+        consultaClimaService.createConsulta(ConsultaClima.deAvaliacao(cidade, INDISPONIVEL, mensagemErro));
         return mensagemErro;
     }
 
-    public List<ConsultaClima> getHistorico() {
-        return consultaClimaService.getAllConsultas();
-    }
     public ClimaAvaliacaoResponse avaliarClima(String cidade) {
         CondicaoClimatica condicaoClimatica;
         try {
@@ -72,7 +71,7 @@ public class ClimaService {
         String clima = condicaoClimatica.resumo();
         String avaliacao = avaliadorClima.avaliar(condicaoClimatica);
 
-        ConsultaClima novaAvaliacao = new ConsultaClima(cidade, clima, avaliacao);
+        ConsultaClima novaAvaliacao = ConsultaClima.deAvaliacao(cidade, clima, avaliacao);
         consultaClimaService.createConsulta(novaAvaliacao);
 
         return new ClimaAvaliacaoResponse(cidade, clima, avaliacao);

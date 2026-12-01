@@ -36,7 +36,7 @@ public class ConsultaClimaService {
         return consultaClimaRepository.save(consulta);
     }
 
-    @CacheEvict(key = "#id")
+    @CacheEvict(allEntries = true)
     public ConsultaClima updateConsulta(Long id, ConsultaClima consultaDetails) {
         ConsultaClima consulta = getConsultaById(id);
         consulta.setCidade(consultaDetails.getCidade());
@@ -49,7 +49,7 @@ public class ConsultaClimaService {
         return consultaClimaRepository.save(consulta);
     }
 
-    @CacheEvict(key = "#id")
+    @CacheEvict(allEntries = true)
     public void deleteConsulta(Long id) {
         consultaClimaRepository.deleteById(id);
     }

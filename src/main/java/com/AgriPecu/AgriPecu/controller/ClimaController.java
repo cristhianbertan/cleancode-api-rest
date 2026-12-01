@@ -1,9 +1,9 @@
 package com.AgriPecu.AgriPecu.controller;
 
-import com.AgriPecu.AgriPecu.model.ClimaAvaliacaoRequest;
-import com.AgriPecu.AgriPecu.model.ClimaAvaliacaoResponse;
-import com.AgriPecu.AgriPecu.model.ClimaRequest;
-import com.AgriPecu.AgriPecu.model.ClimaResponse;
+import com.AgriPecu.AgriPecu.dto.ClimaAvaliacaoRequest;
+import com.AgriPecu.AgriPecu.dto.ClimaAvaliacaoResponse;
+import com.AgriPecu.AgriPecu.dto.ClimaRequest;
+import com.AgriPecu.AgriPecu.dto.ClimaResponse;
 import com.AgriPecu.AgriPecu.service.ClimaService;
 import org.springframework.web.bind.annotation.*;
 
@@ -24,7 +24,7 @@ public class ClimaController {
 
     @PostMapping("/avaliar")
     public ClimaAvaliacaoResponse avaliarClima(@RequestBody ClimaAvaliacaoRequest request) {
-        return climaService.avaliarClima(request.getCidade());
+        return climaService.avaliarClima(request.cidade());
     }
 
 }

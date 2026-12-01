@@ -10,9 +10,9 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.AgriPecu.AgriPecu.client.OpenWeatherClient;
-import com.AgriPecu.AgriPecu.model.ClimaAvaliacaoResponse;
-import com.AgriPecu.AgriPecu.model.ClimaRequest;
-import com.AgriPecu.AgriPecu.model.ClimaResponse;
+import com.AgriPecu.AgriPecu.dto.ClimaAvaliacaoResponse;
+import com.AgriPecu.AgriPecu.dto.ClimaRequest;
+import com.AgriPecu.AgriPecu.dto.ClimaResponse;
 import com.AgriPecu.AgriPecu.model.ConsultaClima;
 import com.AgriPecu.AgriPecu.service.recomendacao.RecomendacaoService;
 import com.AgriPecu.AgriPecu.service.recomendacao.RegraAragem;
@@ -64,11 +64,7 @@ class ClimaServiceTest {
     }
 
     private static ClimaRequest requisicao(String tipo, String atividade) {
-        ClimaRequest request = new ClimaRequest();
-        request.setCidade(CIDADE);
-        request.setTipo(tipo);
-        request.setAtividade(atividade);
-        return request;
+        return new ClimaRequest(CIDADE, tipo, atividade);
     }
 
     private ClimaResponse recomendar(String tipo, String atividade, double temperatura, String descricao) {
@@ -106,9 +102,9 @@ class ClimaServiceTest {
     void deveRecomendarParaAgricultura(String atividade, double temperatura, String descricao, String esperado) {
         ClimaResponse response = recomendar("agricultura", atividade, temperatura, descricao);
 
-        assertEquals(CIDADE, response.getCidade());
-        assertEquals(descricao + ", " + temperatura + "°C", response.getCondicoesAtuais());
-        assertEquals(esperado, response.getRecomendacao());
+        assertEquals(CIDADE, response.cidade());
+        assertEquals(descricao + ", " + temperatura + "°C", response.condicoesAtuais());
+        assertEquals(esperado, response.recomendacao());
     }
 
     @ParameterizedTest(name = "pecuaria/{0} a {1}°C")
@@ -137,42 +133,42 @@ class ClimaServiceTest {
     void deveRecomendarParaPecuaria(String atividade, double temperatura, String descricao, String esperado) {
         ClimaResponse response = recomendar("pecuaria", atividade, temperatura, descricao);
 
-        assertEquals(esperado, response.getRecomendacao());
+        assertEquals(esperado, response.recomendacao());
     }
 
     @Test
     void deveIgnorarChuvaNaPecuaria() {
         ClimaResponse response = recomendar("pecuaria", "pasto", 20.0, "chuva forte");
 
-        assertEquals("Temperatura ideal para pastoreio.", response.getRecomendacao());
+        assertEquals("Temperatura ideal para pastoreio.", response.recomendacao());
     }
 
     @Test
     void deveResponderSemRecomendacaoParaTipoDesconhecido() {
         ClimaResponse response = recomendar("piscicultura", "colheita", 25.0, "céu limpo");
 
-        assertEquals("Sem recomendação específica para essa atividade.", response.getRecomendacao());
+        assertEquals("Sem recomendação específica para essa atividade.", response.recomendacao());
     }
 
     @Test
     void deveResponderSemRecomendacaoQuandoTipoNaoInformado() {
         ClimaResponse response = recomendar(null, "colheita", 25.0, "céu limpo");
 
-        assertEquals("Sem recomendação específica para essa atividade.", response.getRecomendacao());
+        assertEquals("Sem recomendação específica para essa atividade.", response.recomendacao());
     }
 
     @Test
     void deveResponderAtividadeNaoReconhecidaQuandoAtividadeNaoInformada() {
         ClimaResponse response = recomendar("agricultura", null, 25.0, "céu limpo");
 
-        assertEquals("Atividade agrícola não reconhecida.", response.getRecomendacao());
+        assertEquals("Atividade agrícola não reconhecida.", response.recomendacao());
     }
 
     @Test
     void deveIgnorarMaiusculasNoTipoENaAtividade() {
         ClimaResponse response = recomendar("AGRICULTURA", "Colheita", 25.0, "céu limpo");
 
-        assertEquals("Clima ideal para colheita. Aproveite o tempo seco.", response.getRecomendacao());
+        assertEquals("Clima ideal para colheita. Aproveite o tempo seco.", response.recomendacao());
     }
 
     @Test
@@ -213,9 +209,9 @@ class ClimaServiceTest {
 
         ClimaAvaliacaoResponse response = climaService.avaliarClima(CIDADE);
 
-        assertEquals(CIDADE, response.getCidade());
-        assertEquals(descricao + ", " + temperatura + "°C", response.getClima());
-        assertEquals(esperado, response.getAvaliacao());
+        assertEquals(CIDADE, response.cidade());
+        assertEquals(descricao + ", " + temperatura + "°C", response.clima());
+        assertEquals(esperado, response.avaliacao());
     }
 
     @Test
@@ -240,8 +236,8 @@ class ClimaServiceTest {
 
         ClimaResponse response = climaService.gerarRecomendacao(requisicao("agricultura", "colheita"));
 
-        assertEquals("Indisponível", response.getCondicoesAtuais());
-        assertEquals("Erro ao consultar dados climáticos: timeout", response.getRecomendacao());
+        assertEquals("Indisponível", response.condicoesAtuais());
+        assertEquals("Erro ao consultar dados climáticos: timeout", response.recomendacao());
         ArgumentCaptor<ConsultaClima> captor = ArgumentCaptor.forClass(ConsultaClima.class);
         verify(consultaClimaService).createConsulta(captor.capture());
         assertEquals("Indisponível", captor.getValue().getCondicoesAtuais());
@@ -254,8 +250,8 @@ class ClimaServiceTest {
 
         ClimaResponse response = climaService.gerarRecomendacao(requisicao("agricultura", "colheita"));
 
-        assertEquals("Indisponível", response.getCondicoesAtuais());
-        assertTrue(response.getRecomendacao().startsWith("Erro ao consultar dados climáticos"));
+        assertEquals("Indisponível", response.condicoesAtuais());
+        assertTrue(response.recomendacao().startsWith("Erro ao consultar dados climáticos"));
     }
 
     @Test
@@ -265,8 +261,8 @@ class ClimaServiceTest {
 
         ClimaAvaliacaoResponse response = climaService.avaliarClima(CIDADE);
 
-        assertEquals("Indisponível", response.getClima());
-        assertEquals("Erro ao consultar clima: timeout", response.getAvaliacao());
+        assertEquals("Indisponível", response.clima());
+        assertEquals("Erro ao consultar clima: timeout", response.avaliacao());
         ArgumentCaptor<ConsultaClima> captor = ArgumentCaptor.forClass(ConsultaClima.class);
         verify(consultaClimaService).createConsulta(captor.capture());
         assertEquals("Erro ao consultar clima: timeout", captor.getValue().getAvaliacao());

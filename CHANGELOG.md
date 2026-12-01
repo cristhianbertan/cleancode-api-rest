@@ -36,10 +36,22 @@ e o projeto adota o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 - Services sinalizam recurso inexistente com `RecursoNaoEncontradoException`,
   convertida em 404 por um `@RestControllerAdvice`. O 404 de usuário agora
   traz a mensagem no corpo (S07).
+- DTOs de clima convertidos em `record` e movidos para o pacote `dto` (S11, S13).
+- `ConsultaClima` criada por métodos de fábrica (`deRecomendacao`,
+  `deAvaliacao`) em vez de construtores ambíguos (S06).
+- `/historico` lê direto do `ConsultaClimaService` e responde no mesmo
+  formato de `/consultas` (S14).
 - URL do OpenWeather configurável por `openweather.api.url` (S16).
+
+### Removed
+
+- Classe sem uso `HistoricoClima`, setters nunca chamados, `@EnableCaching`
+  duplicado e comentários redundantes (S11, S12).
 
 ### Fixed
 
+- `updateConsulta` e `deleteConsulta` invalidam todo o cache, e as listagens
+  deixam de devolver dados antigos por até 60 s.
 - A avaliação de clima passa a reconhecer "Chuva"/"Tempestade" com
   maiúsculas, como a regra de colheita já fazia.
 - `tipo` ou `atividade` ausentes na requisição de `/clima` agora devolvem

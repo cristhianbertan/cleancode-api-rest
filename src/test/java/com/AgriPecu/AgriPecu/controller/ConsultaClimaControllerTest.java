@@ -36,7 +36,7 @@ class ConsultaClimaControllerTest {
     private ConsultaClimaService consultaClimaService;
 
     private static ConsultaClima consulta() {
-        ConsultaClima consulta = new ConsultaClima("Criciuma", "agricultura", "colheita", "Clima ideal", "nublado, 25.0");
+        ConsultaClima consulta = ConsultaClima.deRecomendacao("Criciuma", "agricultura", "colheita", "Clima ideal", "nublado, 25.0");
         consulta.setId(1L);
         return consulta;
     }
