@@ -18,6 +18,10 @@ e o projeto adota o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
 - Injeção de dependências por construtor em services e controllers, com
   `RestTemplate` registrado como bean (S15).
+- Chamada e parse do OpenWeather extraídos para `OpenWeatherClient`, que
+  devolve um `CondicaoClimatica` e sinaliza falhas com
+  `ClimaIndisponivelException`; o `catch (Exception)` genérico foi removido
+  (S08, S09, S10).
 - URL do OpenWeather configurável por `openweather.api.url` (S16).
 
 ### Fixed
