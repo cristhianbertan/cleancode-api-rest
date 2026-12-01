@@ -16,6 +16,9 @@ e o projeto adota o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
 ### Changed
 
+- Checkstyle passa a ser bloqueante no CI e no pre-commit, e o JaCoCo
+  exige pelo menos 50% de cobertura de linhas e de branches.
+- README reescrito com instruções de execução, testes, hooks e estrutura.
 - Injeção de dependências por construtor em services e controllers, com
   `RestTemplate` registrado como bean (S15).
 - Chamada e parse do OpenWeather extraídos para `OpenWeatherClient`, que

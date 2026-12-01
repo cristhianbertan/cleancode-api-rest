@@ -5,8 +5,8 @@
 <!--
   Regras do projeto AgriPecu (Checkstyle 9.3).
   Base: Google Java Style com indentação de 4 espaços e linha de até 120 colunas.
-  A severidade global é "warning"; o build só falha quando o pom define
-  violationSeverity=warning (lint bloqueante).
+  A severidade global é "warning" e o pom define violationSeverity=warning,
+  então qualquer violação falha o build (lint bloqueante no hook e no CI).
 -->
 <module name="Checker">
     <property name="charset" value="UTF-8"/>
