@@ -142,6 +142,20 @@ class ClimaServiceTest {
     }
 
     @Test
+    void deveResponderSemRecomendacaoQuandoTipoNaoInformado() {
+        ClimaResponse response = recomendar(null, "colheita", 25.0, "céu limpo");
+
+        assertEquals("Sem recomendação específica para essa atividade.", response.getRecomendacao());
+    }
+
+    @Test
+    void deveResponderAtividadeNaoReconhecidaQuandoAtividadeNaoInformada() {
+        ClimaResponse response = recomendar("agricultura", null, 25.0, "céu limpo");
+
+        assertEquals("Atividade agrícola não reconhecida.", response.getRecomendacao());
+    }
+
+    @Test
     void deveIgnorarMaiusculasNoTipoENaAtividade() {
         ClimaResponse response = recomendar("AGRICULTURA", "Colheita", 25.0, "céu limpo");
 
