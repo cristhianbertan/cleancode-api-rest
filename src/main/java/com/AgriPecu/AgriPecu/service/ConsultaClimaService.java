@@ -1,5 +1,6 @@
 package com.AgriPecu.AgriPecu.service;
 
+import com.AgriPecu.AgriPecu.exception.RecursoNaoEncontradoException;
 import com.AgriPecu.AgriPecu.model.ConsultaClima;
 import com.AgriPecu.AgriPecu.repository.ConsultaClimaRepository;
 import org.springframework.cache.annotation.CacheConfig;
@@ -8,7 +9,6 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 @CacheConfig(cacheNames = "consultasClima")
@@ -26,8 +26,9 @@ public class ConsultaClimaService {
     }
 
     @Cacheable(key = "#id")
-    public Optional<ConsultaClima> getConsultaById(Long id) {
-        return consultaClimaRepository.findById(id);
+    public ConsultaClima getConsultaById(Long id) {
+        return consultaClimaRepository.findById(id)
+                .orElseThrow(() -> naoEncontrada(id));
     }
 
     @CacheEvict(allEntries = true)
@@ -37,25 +38,24 @@ public class ConsultaClimaService {
 
     @CacheEvict(key = "#id")
     public ConsultaClima updateConsulta(Long id, ConsultaClima consultaDetails) {
-        Optional<ConsultaClima> optionalConsulta = consultaClimaRepository.findById(id);
-        if (optionalConsulta.isPresent()) {
-            ConsultaClima consulta = optionalConsulta.get();
-            consulta.setCidade(consultaDetails.getCidade());
-            consulta.setTipo(consultaDetails.getTipo());
-            consulta.setAtividade(consultaDetails.getAtividade());
-            consulta.setRecomendacao(consultaDetails.getRecomendacao());
-            consulta.setCondicoesAtuais(consultaDetails.getCondicoesAtuais());
-            consulta.setAvaliacao(consultaDetails.getAvaliacao());
-            consulta.setUsuario(consultaDetails.getUsuario());
-            return consultaClimaRepository.save(consulta);
-        } else {
-            throw new RuntimeException("Consulta de Clima não encontrada com o ID: " + id);
-        }
+        ConsultaClima consulta = getConsultaById(id);
+        consulta.setCidade(consultaDetails.getCidade());
+        consulta.setTipo(consultaDetails.getTipo());
+        consulta.setAtividade(consultaDetails.getAtividade());
+        consulta.setRecomendacao(consultaDetails.getRecomendacao());
+        consulta.setCondicoesAtuais(consultaDetails.getCondicoesAtuais());
+        consulta.setAvaliacao(consultaDetails.getAvaliacao());
+        consulta.setUsuario(consultaDetails.getUsuario());
+        return consultaClimaRepository.save(consulta);
     }
 
     @CacheEvict(key = "#id")
     public void deleteConsulta(Long id) {
         consultaClimaRepository.deleteById(id);
+    }
+
+    private static RecursoNaoEncontradoException naoEncontrada(Long id) {
+        return new RecursoNaoEncontradoException("Consulta de Clima não encontrada com o ID: " + id);
     }
 
     @Cacheable(key = "'byCidade-' + #cidade.toLowerCase()")

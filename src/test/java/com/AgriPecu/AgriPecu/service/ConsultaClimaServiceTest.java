@@ -8,6 +8,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.AgriPecu.AgriPecu.exception.RecursoNaoEncontradoException;
 import com.AgriPecu.AgriPecu.model.ConsultaClima;
 import com.AgriPecu.AgriPecu.repository.ConsultaClimaRepository;
 import java.util.List;
@@ -44,7 +45,14 @@ class ConsultaClimaServiceTest {
         ConsultaClima consulta = consulta("Criciúma");
         when(consultaClimaRepository.findById(1L)).thenReturn(Optional.of(consulta));
 
-        assertEquals(Optional.of(consulta), consultaClimaService.getConsultaById(1L));
+        assertSame(consulta, consultaClimaService.getConsultaById(1L));
+    }
+
+    @Test
+    void deveFalharAoBuscarConsultaInexistente() {
+        when(consultaClimaRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThrows(RecursoNaoEncontradoException.class, () -> consultaClimaService.getConsultaById(99L));
     }
 
     @Test
@@ -77,7 +85,7 @@ class ConsultaClimaServiceTest {
     void deveFalharAoAtualizarConsultaInexistente() {
         when(consultaClimaRepository.findById(99L)).thenReturn(Optional.empty());
 
-        RuntimeException erro = assertThrows(RuntimeException.class,
+        RecursoNaoEncontradoException erro = assertThrows(RecursoNaoEncontradoException.class,
                 () -> consultaClimaService.updateConsulta(99L, consulta("X")));
 
         assertEquals("Consulta de Clima não encontrada com o ID: 99", erro.getMessage());

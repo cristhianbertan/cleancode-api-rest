@@ -1,15 +1,14 @@
 package com.AgriPecu.AgriPecu.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.AgriPecu.AgriPecu.exception.RecursoNaoEncontradoException;
 import com.AgriPecu.AgriPecu.model.Usuario;
 import com.AgriPecu.AgriPecu.repository.UsuarioRepository;
 import java.util.List;
@@ -42,7 +41,16 @@ class UsuarioServiceTest {
         Usuario usuario = new Usuario("Ana", "ana@email.com", "123");
         when(usuarioRepository.findById(1L)).thenReturn(Optional.of(usuario));
 
-        assertEquals(Optional.of(usuario), usuarioService.getUsuarioById(1L));
+        assertSame(usuario, usuarioService.getUsuarioById(1L));
+    }
+
+    @Test
+    void deveFalharAoBuscarUsuarioInexistente() {
+        when(usuarioRepository.findById(99L)).thenReturn(Optional.empty());
+
+        RecursoNaoEncontradoException erro = assertThrows(RecursoNaoEncontradoException.class,
+                () -> usuarioService.getUsuarioById(99L));
+        assertEquals("Usuário não encontrado.", erro.getMessage());
     }
 
     @Test
@@ -68,10 +76,11 @@ class UsuarioServiceTest {
     }
 
     @Test
-    void deveRetornarNuloAoAtualizarUsuarioInexistente() {
+    void deveFalharAoAtualizarUsuarioInexistente() {
         when(usuarioRepository.findById(99L)).thenReturn(Optional.empty());
 
-        assertNull(usuarioService.updateUsuario(99L, new Usuario("X", "x@email.com", "1")));
+        assertThrows(RecursoNaoEncontradoException.class,
+                () -> usuarioService.updateUsuario(99L, new Usuario("X", "x@email.com", "1")));
         verify(usuarioRepository, never()).save(any(Usuario.class));
     }
 
@@ -79,15 +88,16 @@ class UsuarioServiceTest {
     void deveRemoverUsuarioExistente() {
         when(usuarioRepository.existsById(1L)).thenReturn(true);
 
-        assertTrue(usuarioService.deleteUsuario(1L));
+        usuarioService.deleteUsuario(1L);
+
         verify(usuarioRepository).deleteById(1L);
     }
 
     @Test
-    void deveInformarFalhaAoRemoverUsuarioInexistente() {
+    void deveFalharAoRemoverUsuarioInexistente() {
         when(usuarioRepository.existsById(99L)).thenReturn(false);
 
-        assertFalse(usuarioService.deleteUsuario(99L));
+        assertThrows(RecursoNaoEncontradoException.class, () -> usuarioService.deleteUsuario(99L));
         verify(usuarioRepository, never()).deleteById(99L);
     }
 }

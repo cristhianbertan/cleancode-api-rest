@@ -11,18 +11,20 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.AgriPecu.AgriPecu.exception.RecursoNaoEncontradoException;
 import com.AgriPecu.AgriPecu.model.ConsultaClima;
 import com.AgriPecu.AgriPecu.service.ConsultaClimaService;
 import java.util.List;
-import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 @WebMvcTest(ConsultaClimaController.class)
+@Import(TratamentoErrosHandler.class)
 class ConsultaClimaControllerTest {
 
     private static final String JSON_CONSULTA = "{\"cidade\":\"Criciuma\",\"tipo\":\"agricultura\"}";
@@ -51,7 +53,7 @@ class ConsultaClimaControllerTest {
 
     @Test
     void deveBuscarConsultaPorId() throws Exception {
-        when(consultaClimaService.getConsultaById(1L)).thenReturn(Optional.of(consulta()));
+        when(consultaClimaService.getConsultaById(1L)).thenReturn(consulta());
 
         mockMvc.perform(get("/consultas/1"))
                 .andExpect(status().isOk())
@@ -60,7 +62,8 @@ class ConsultaClimaControllerTest {
 
     @Test
     void deveResponder404ParaConsultaInexistente() throws Exception {
-        when(consultaClimaService.getConsultaById(99L)).thenReturn(Optional.empty());
+        when(consultaClimaService.getConsultaById(99L))
+                .thenThrow(new RecursoNaoEncontradoException("Consulta de Clima não encontrada com o ID: 99"));
 
         mockMvc.perform(get("/consultas/99"))
                 .andExpect(status().isNotFound());
@@ -87,7 +90,7 @@ class ConsultaClimaControllerTest {
     @Test
     void deveResponder404AoAtualizarConsultaInexistente() throws Exception {
         when(consultaClimaService.updateConsulta(eq(99L), any(ConsultaClima.class)))
-                .thenThrow(new RuntimeException("Consulta de Clima não encontrada com o ID: 99"));
+                .thenThrow(new RecursoNaoEncontradoException("Consulta de Clima não encontrada com o ID: 99"));
 
         mockMvc.perform(put("/consultas/99").contentType(MediaType.APPLICATION_JSON).content(JSON_CONSULTA))
                 .andExpect(status().isNotFound());
