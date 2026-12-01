@@ -6,7 +6,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.AgriPecu.AgriPecu.model.ConsultaClima;
-import com.AgriPecu.AgriPecu.service.ClimaService;
+import com.AgriPecu.AgriPecu.service.ConsultaClimaService;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,11 +21,11 @@ class HistoricoControllerTest {
     private MockMvc mockMvc;
 
     @MockitoBean
-    private ClimaService climaService;
+    private ConsultaClimaService consultaClimaService;
 
     @Test
     void deveListarHistorico() throws Exception {
-        when(climaService.getHistorico())
+        when(consultaClimaService.getAllConsultas())
                 .thenReturn(List.of(new ConsultaClima("Criciuma", "nublado, 25.0", "Clima ideal.")));
 
         mockMvc.perform(get("/historico"))

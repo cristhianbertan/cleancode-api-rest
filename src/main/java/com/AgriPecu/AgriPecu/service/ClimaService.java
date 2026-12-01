@@ -10,8 +10,6 @@ import com.AgriPecu.AgriPecu.model.ConsultaClima;
 import com.AgriPecu.AgriPecu.service.recomendacao.RecomendacaoService;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-
 @Service
 public class ClimaService {
 
@@ -60,9 +58,6 @@ public class ClimaService {
         return mensagemErro;
     }
 
-    public List<ConsultaClima> getHistorico() {
-        return consultaClimaService.getAllConsultas();
-    }
     public ClimaAvaliacaoResponse avaliarClima(String cidade) {
         CondicaoClimatica condicaoClimatica;
         try {
