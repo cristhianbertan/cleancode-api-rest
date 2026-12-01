@@ -54,7 +54,7 @@ class ClimaServiceTest {
         RecomendacaoService recomendacaoService = new RecomendacaoService(List.of(
                 new RegraColheita(), new RegraPlantio(), new RegraAragem(), new RegraPulverizacao(),
                 new RegraPastoreio(), new RegraManejo(), new RegraReproducao(), new RegraProducaoLeite()));
-        climaService = new ClimaService(client, recomendacaoService, consultaClimaService);
+        climaService = new ClimaService(client, recomendacaoService, new AvaliadorClima(), consultaClimaService);
     }
 
     private void climaAtual(double temperatura, String descricao) {
