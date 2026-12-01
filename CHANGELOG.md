@@ -16,6 +16,8 @@ e o projeto adota o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
 ### Changed
 
+- Injeção de dependências por construtor em services e controllers, com
+  `RestTemplate` registrado como bean (S15).
 - URL do OpenWeather configurável por `openweather.api.url` (S16).
 
 ### Fixed
