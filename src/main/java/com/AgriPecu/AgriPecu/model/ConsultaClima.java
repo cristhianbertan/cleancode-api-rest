@@ -15,8 +15,8 @@ public class ConsultaClima {
     private String atividade;
     @Column(length = 1000)
     private String recomendacao;
-    private String condicoesAtuais; // Adicionado para persistir a condição atual também
-    private String avaliacao; // Para as avaliações de clima
+    private String condicoesAtuais;
+    private String avaliacao;
     private LocalDateTime dataHoraConsulta;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -28,7 +28,7 @@ public class ConsultaClima {
     }
 
     public ConsultaClima(String cidade, String tipo, String atividade, String recomendacao, String condicoesAtuais) {
-        this(); // Chama o construtor padrão para setar dataHoraConsulta
+        this();
         this.cidade = cidade;
         this.tipo = tipo;
         this.atividade = atividade;
@@ -37,7 +37,7 @@ public class ConsultaClima {
     }
 
     public ConsultaClima(String cidade, String condicoesAtuais, String avaliacao) {
-        this(); // Chama o construtor padrão para setar dataHoraConsulta
+        this();
         this.cidade = cidade;
         this.condicoesAtuais = condicoesAtuais;
         this.avaliacao = avaliacao;

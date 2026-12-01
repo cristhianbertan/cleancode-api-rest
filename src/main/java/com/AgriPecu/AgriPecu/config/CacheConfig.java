@@ -2,28 +2,31 @@ package com.AgriPecu.AgriPecu.config;
 
 import com.github.benmanes.caffeine.cache.Caffeine;
 import org.springframework.cache.CacheManager;
-import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.cache.caffeine.CaffeineCacheManager;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import java.util.concurrent.TimeUnit;
+import java.time.Duration;
 
 @Configuration
-@EnableCaching // Garante que o caching está habilitado
 public class CacheConfig {
+
+    private static final String CACHE_CONSULTAS = "consultasClima";
+
+    private static final Duration EXPIRACAO = Duration.ofSeconds(60);
+    private static final long TAMANHO_MAXIMO = 500;
 
     @Bean
     public CacheManager cacheManager() {
-        CaffeineCacheManager cacheManager = new CaffeineCacheManager("consultasClima"); // Define o nome do cache
+        CaffeineCacheManager cacheManager = new CaffeineCacheManager(CACHE_CONSULTAS);
         cacheManager.setCaffeine(caffeineConfig());
         return cacheManager;
     }
 
     Caffeine<Object, Object> caffeineConfig() {
         return Caffeine.newBuilder()
-                .expireAfterWrite(60, TimeUnit.SECONDS) // Tempo de expiração: 60 segundos
-                .maximumSize(500) // Tamanho máximo do cache: 500 entradas
-                .recordStats(); // Opcional: para coletar estatísticas de cache
+                .expireAfterWrite(EXPIRACAO)
+                .maximumSize(TAMANHO_MAXIMO)
+                .recordStats();
     }
 }
