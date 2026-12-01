@@ -22,10 +22,22 @@ e o projeto adota o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   devolve um `CondicaoClimatica` e sinaliza falhas com
   `ClimaIndisponivelException`; o `catch (Exception)` genérico foi removido
   (S08, S09, S10).
+- Limites de temperatura nomeados como constantes e faixas representadas
+  por `FaixaTemperatura` (S03).
+- `tipo` e `atividade` convertidos para os enums `TipoProducao` e
+  `Atividade`, com os sinônimos aceitos (S04).
+- Regras de recomendação reescritas com o padrão Strategy: uma
+  `RegraRecomendacao` por atividade, escolhida pelo `RecomendacaoService`.
+  Os switches aninhados (CCN 18) foram removidos (S01, S02, S05).
+- Avaliação de clima extraída para `AvaliadorClima` (S08).
 - URL do OpenWeather configurável por `openweather.api.url` (S16).
 
 ### Fixed
 
+- A avaliação de clima passa a reconhecer "Chuva"/"Tempestade" com
+  maiúsculas, como a regra de colheita já fazia.
+- `tipo` ou `atividade` ausentes na requisição de `/clima` agora devolvem
+  a mensagem de "não reconhecido" em vez de um erro interno.
 - A aplicação sobe sem a variável `OPENWEATHER_API_KEY` definida (S16).
 - Removido o dialeto PostgreSQL, que não correspondia ao banco H2 (S16).
 
