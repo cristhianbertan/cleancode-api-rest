@@ -32,9 +32,9 @@ public class ClimaService {
     }
 
     public ClimaResponse gerarRecomendacao(ClimaRequest request) {
-        String cidade = request.getCidade();
-        String tipo = request.getTipo();
-        String atividade = request.getAtividade();
+        String cidade = request.cidade();
+        String tipo = request.tipo();
+        String atividade = request.atividade();
 
         CondicaoClimatica clima;
         try {

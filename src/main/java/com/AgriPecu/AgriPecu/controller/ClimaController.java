@@ -24,7 +24,7 @@ public class ClimaController {
 
     @PostMapping("/avaliar")
     public ClimaAvaliacaoResponse avaliarClima(@RequestBody ClimaAvaliacaoRequest request) {
-        return climaService.avaliarClima(request.getCidade());
+        return climaService.avaliarClima(request.cidade());
     }
 
 }
