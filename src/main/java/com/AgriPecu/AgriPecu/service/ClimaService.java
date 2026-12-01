@@ -3,7 +3,6 @@ package com.AgriPecu.AgriPecu.service;
 import com.AgriPecu.AgriPecu.client.ClimaIndisponivelException;
 import com.AgriPecu.AgriPecu.client.CondicaoClimatica;
 import com.AgriPecu.AgriPecu.client.OpenWeatherClient;
-import com.AgriPecu.AgriPecu.domain.Atividade;
 import com.AgriPecu.AgriPecu.domain.FaixaTemperatura;
 import com.AgriPecu.AgriPecu.domain.TipoProducao;
 import com.AgriPecu.AgriPecu.model.*;
@@ -19,15 +18,8 @@ public class ClimaService {
     private static final String INDISPONIVEL = "Indisponível";
     private static final String ERRO_RECOMENDACAO = "Erro ao consultar dados climáticos: ";
     private static final String ERRO_AVALIACAO = "Erro ao consultar clima: ";
-    private static final String PECUARIA_NAO_RECONHECIDA = "Atividade pecuária não reconhecida.";
     private static final String SEM_RECOMENDACAO = "Sem recomendação específica para essa atividade.";
 
-    private static final FaixaTemperatura PASTOREIO_IDEAL = FaixaTemperatura.fechada(18, 28);
-    private static final double PASTOREIO_ESTRESSE_TERMICO = 32;
-    private static final double MANEJO_MAXIMA = 28;
-    private static final FaixaTemperatura REPRODUCAO_IDEAL = FaixaTemperatura.fechada(20, 28);
-    private static final FaixaTemperatura LEITE_IDEAL = FaixaTemperatura.fechada(18, 25);
-    private static final double LEITE_QUEDA_PRODUCAO = 30;
     private static final double CAMPO_MINIMA = 10;
     private static final double CAMPO_MAXIMA = 35;
 
@@ -81,51 +73,9 @@ public class ClimaService {
             case AGRICULTURA:
                 return recomendacaoService.recomendar(TipoProducao.AGRICULTURA, atividade, clima);
             case PECUARIA:
-                return gerarRecomendacaoPecuaria(clima.temperatura(), atividade);
+                return recomendacaoService.recomendar(TipoProducao.PECUARIA, atividade, clima);
             default:
                 return SEM_RECOMENDACAO;
-        }
-    }
-
-    private String gerarRecomendacaoPecuaria(double temp, String atividade) {
-        Optional<Atividade> atividadePecuaria = Atividade.de(TipoProducao.PECUARIA, atividade);
-        if (atividadePecuaria.isEmpty()) {
-            return PECUARIA_NAO_RECONHECIDA;
-        }
-        switch (atividadePecuaria.get()) {
-            case PASTOREIO:
-                if (PASTOREIO_IDEAL.contem(temp)) {
-                    return "Temperatura ideal para pastoreio.";
-                } else if (temp > PASTOREIO_ESTRESSE_TERMICO) {
-                    return "Temperatura alta. Estresse térmico possível. Reforçar hidratação.";
-                } else {
-                    return "Temperatura fora do ideal para pastoreio.";
-                }
-            case MANEJO:
-                if (temp <= MANEJO_MAXIMA) {
-                    return "Temperatura adequada para manejo de animais.";
-                } else {
-                    return "Alta temperatura. Prover sombra e água para os animais.";
-                }
-
-            case REPRODUCAO:
-                if (REPRODUCAO_IDEAL.contem(temp)) {
-                    return "Temperatura ideal para reprodução e parto.";
-                } else {
-                    return "Temperatura inadequada para reprodução. Pode afetar fertilidade.";
-                }
-
-            case PRODUCAO_LEITE:
-                if (LEITE_IDEAL.contem(temp)) {
-                    return "Condições ideais para produção de leite.";
-                } else if (temp > LEITE_QUEDA_PRODUCAO) {
-                    return "Temperatura alta. Redução na produção de leite esperada.";
-                } else {
-                    return "Temperatura fora do ideal para alta produtividade leiteira.";
-                }
-
-            default:
-                return PECUARIA_NAO_RECONHECIDA;
         }
     }
 
