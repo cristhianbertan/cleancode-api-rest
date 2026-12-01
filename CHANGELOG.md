@@ -41,6 +41,7 @@ e o projeto adota o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   `deAvaliacao`) em vez de construtores ambíguos (S06).
 - `/historico` lê direto do `ConsultaClimaService` e responde no mesmo
   formato de `/consultas` (S14).
+- Pacote base renomeado de `com.AgriPecu.AgriPecu` para `br.com.agripecu`.
 - URL do OpenWeather configurável por `openweather.api.url` (S16).
 
 ### Removed
